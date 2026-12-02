@@ -1,0 +1,313 @@
+analyst_id,org_id,org_type,queries,archetype,x,y,top_theme,top_theme_share_pct,second_theme,second_theme_share_pct,entropy_bits
+analyst-001,org-001,managed security provider serving many clients,1130,Handle chaser,-0.1098,-0.168,Mixed: non-English searches + brand lookups + topical searches,41.0,Single brand or term lookups,10.4,3.012
+analyst-002,org-001,managed security provider serving many clients,2683,Brand checker,-0.0879,0.0463,Single brand or term lookups,31.5,Mixed: non-English searches + brand lookups + topical searches,19.2,3.141
+analyst-004,org-001,managed security provider serving many clients,105,Handle chaser,0.0685,0.0075,Tag browsing (tags:topic),26.7,Single brand or term lookups,15.2,3.318
+analyst-005,org-001,managed security provider serving many clients,82,Brand checker,-0.1269,-0.2369,Mixed: non-English searches + brand lookups + topical searches,34.1,Multi-word topical searches,18.3,2.867
+analyst-006,org-001,managed security provider serving many clients,21,Handle chaser,0.1182,0.0799,Single brand or term lookups,23.8,Email and handle lookups,19.0,3.137
+analyst-007,org-002,news and geopolitical monitoring desk,440,Actor tracker,-0.1049,-0.3935,Person lookups (First AND Last) · median 20 chars,38.2,Source-filtered keyword (site: AND term),22.0,2.419
+analyst-008,org-002,news and geopolitical monitoring desk,119,ID checker,-0.2292,-0.1386,Number and ID lookups · median 12 chars,26.1,Mixed: non-English searches + brand lookups + topical searches,18.5,2.676
+analyst-009,org-002,news and geopolitical monitoring desk,252,Actor tracker,-0.1243,-0.2781,Source-filtered keyword (site: AND term),40.1,Mixed: non-English searches + brand lookups + topical searches,13.9,2.749
+analyst-011,org-002,news and geopolitical monitoring desk,1766,Actor tracker,0.0576,-0.1371,Quoted phrase with exclusions,40.5,Actor tracking (actor:handle) · telegram,9.1,3.177
+analyst-012,org-002,news and geopolitical monitoring desk,1036,Brand checker,-0.1621,0.0107,Quoted phrase with exclusions,24.4,Mixed: non-English searches + brand lookups + topical searches,23.1,3.039
+analyst-013,org-003,news and geopolitical monitoring desk,76,Brand checker,-0.3889,0.0097,Single brand or term lookups,38.2,Mixed: non-English searches + brand lookups + topical searches,17.1,2.593
+analyst-014,org-003,news and geopolitical monitoring desk,119,Domain sweeper,-0.0434,-0.1587,Bare domain / URL lookups · median 12 chars,21.0,Quoted phrase with exclusions,18.5,3.492
+analyst-015,org-003,news and geopolitical monitoring desk,176,Domain sweeper,-0.2014,-0.0745,Bare domain / URL lookups · median 12 chars,50.0,Mixed: non-English searches + brand lookups + topical searches,14.8,2.393
+analyst-016,org-003,news and geopolitical monitoring desk,156,Domain sweeper,-0.316,-0.0876,Bare domain / URL lookups · median 12 chars,34.0,Mixed: non-English searches + brand lookups + topical searches,18.6,2.78
+analyst-017,org-003,news and geopolitical monitoring desk,22,Brand checker,-0.3859,-0.0259,Single brand or term lookups,36.4,Mixed: non-English searches + brand lookups + topical searches,18.2,2.516
+analyst-018,org-003,news and geopolitical monitoring desk,824,Handle chaser,0.0239,-0.1583,Mixed: non-English searches + brand lookups + topical searches,24.8,Email and handle lookups,17.6,3.145
+analyst-019,org-003,news and geopolitical monitoring desk,1340,Domain sweeper,-0.3263,-0.0806,Bare domain / URL lookups · median 12 chars,29.5,Mixed: non-English searches + brand lookups + topical searches,18.6,2.795
+analyst-020,org-003,news and geopolitical monitoring desk,459,Brand checker,-0.3886,0.0383,Single brand or term lookups,38.3,Bare domain / URL lookups · median 12 chars,18.5,2.47
+analyst-023,org-003,news and geopolitical monitoring desk,52,Actor tracker,-0.2327,-0.3611,Person lookups (First AND Last) · median 20 chars,32.7,Source-filtered keyword (site: AND term),21.2,2.587
+analyst-024,org-004,enterprise third-party-risk team,51,Actor tracker,-0.169,-0.2033,Mixed: non-English searches + brand lookups + topical searches,23.5,Number and ID lookups · median 12 chars,21.6,3.026
+analyst-025,org-004,enterprise third-party-risk team,1323,Marketplace scout,0.4127,0.1862,Credential lookups (credentials:domain),25.2,Marketplace filter with OR keyword groups,24.6,3.135
+analyst-026,org-004,enterprise third-party-risk team,84,Domain sweeper,-0.3795,0.0122,Bare domain / URL lookups · median 12 chars,26.2,Single brand or term lookups,23.8,2.625
+analyst-028,org-004,enterprise third-party-risk team,88,ID checker,0.3289,-0.018,Number and ID lookups · median 12 chars,77.3,Credential lookups (credentials:domain),10.2,1.286
+analyst-029,org-004,enterprise third-party-risk team,95,Marketplace scout,0.139,-0.0014,Mixed: non-English searches + brand lookups + topical searches,26.3,Credential lookups (credentials:domain),14.7,3.024
+analyst-030,org-004,enterprise third-party-risk team,100,ID checker,0.1335,-0.1312,Mixed: non-English searches + brand lookups + topical searches,41.0,Number and ID lookups · median 12 chars,26.0,2.493
+analyst-031,org-004,enterprise third-party-risk team,750,Domain sweeper,-0.1725,0.0228,Bare domain / URL lookups · median 12 chars,40.0,Number and ID lookups · median 12 chars,13.6,2.828
+analyst-033,org-005,enterprise third-party-risk team,1306,Domain sweeper,-0.158,-0.0775,Mixed: non-English searches + brand lookups + topical searches,34.8,"Wildcard browsing (“*”, “word*”)",11.2,3.243
+analyst-035,org-005,enterprise third-party-risk team,1017,Marketplace scout,-0.0166,0.2328,Single brand or term lookups,34.5,Marketplace filter with OR keyword groups,18.7,2.961
+analyst-036,org-006,critical-infrastructure operator,155,Brand checker,-0.1524,0.2842,Single brand or term lookups,59.4,Mixed: non-English searches + brand lookups + topical searches,8.4,2.312
+analyst-037,org-006,critical-infrastructure operator,272,Handle chaser,0.0114,-0.0469,Mixed: non-English searches + brand lookups + topical searches,31.6,Email and handle lookups,19.5,2.954
+analyst-038,org-006,critical-infrastructure operator,442,Handle chaser,0.2598,-0.1321,Mixed: non-English searches + brand lookups + topical searches,29.4,Credential lookups (credentials:domain),16.7,3.206
+analyst-039,org-006,critical-infrastructure operator,233,Handle chaser,0.3662,0.0792,Credential lookups (credentials:domain),28.8,Email and handle lookups,24.0,3.06
+analyst-040,org-006,critical-infrastructure operator,503,Handle chaser,-0.0904,0.0031,Single brand or term lookups,31.2,Mixed: non-English searches + brand lookups + topical searches,25.0,2.736
+analyst-041,org-006,critical-infrastructure operator,123,Domain sweeper,-0.0822,0.0304,Bare domain / URL lookups · median 12 chars,31.7,Mixed: non-English searches + brand lookups + topical searches,26.8,2.711
+analyst-044,org-006,critical-infrastructure operator,304,Handle chaser,0.1669,0.0011,Mixed: non-English searches + brand lookups + topical searches,23.7,Email and handle lookups,20.7,3.259
+analyst-045,org-006,critical-infrastructure operator,63,Boolean tinkerer,-0.1915,-0.224,Mixed: non-English searches + brand lookups + topical searches,22.2,Hand-built boolean expressions (AND / OR groups),20.6,3.051
+analyst-046,org-007,public-sector incident response team,69,Handle chaser,0.0986,-0.2109,Number and ID lookups · median 12 chars,34.8,Email and handle lookups,29.0,2.635
+analyst-047,org-007,public-sector incident response team,237,Domain sweeper,-0.1405,-0.1599,Bare domain / URL lookups · median 12 chars,24.1,Mixed: non-English searches + brand lookups + topical searches,21.1,3.087
+analyst-048,org-007,public-sector incident response team,878,Handle chaser,-0.0746,-0.1384,Mixed: non-English searches + brand lookups + topical searches,57.3,"Wildcard browsing (“*”, “word*”)",5.9,2.531
+analyst-049,org-007,public-sector incident response team,31,Brand checker,-0.2025,-0.2251,Mixed: non-English searches + brand lookups + topical searches,38.7,Single brand or term lookups,16.1,2.805
+analyst-050,org-007,public-sector incident response team,228,Actor tracker,-0.109,-0.1507,Mixed: non-English searches + brand lookups + topical searches,17.1,Actor tracking (actor:handle) · telegram,15.4,3.54
+analyst-052,org-007,public-sector incident response team,98,Domain sweeper,0.053,0.0292,Bare domain / URL lookups · median 12 chars,54.1,"Wildcard browsing (“*”, “word*”)",13.3,2.385
+analyst-053,org-007,public-sector incident response team,51,ID checker,-0.2046,-0.0246,Mixed: non-English searches + brand lookups + topical searches,43.1,"Wildcard browsing (“*”, “word*”)",15.7,2.592
+analyst-054,org-008,bank security operations centre,30,Credential hunter,0.6934,-0.0657,Credential lookups (credentials:domain),70.0,Person lookups (First AND Last) · median 20 chars,10.0,1.607
+analyst-055,org-008,bank security operations centre,1207,Credential hunter,0.5337,0.2075,Credential lookups (credentials:domain),46.8,Email and handle lookups,14.5,2.602
+analyst-057,org-008,bank security operations centre,256,Actor tracker,-0.2245,-0.2406,Person lookups (First AND Last) · median 20 chars,30.1,Mixed: non-English searches + brand lookups + topical searches,18.8,3.007
+analyst-059,org-009,managed security provider serving many clients,1270,Domain sweeper,-0.0524,0.0719,Bare domain / URL lookups · median 12 chars,17.6,Single brand or term lookups,15.3,3.219
+analyst-060,org-009,managed security provider serving many clients,172,Credential hunter,0.3614,0.3695,Credential lookups (credentials:domain),46.5,Single brand or term lookups,18.0,2.614
+analyst-061,org-010,public-sector incident response team,402,Boolean tinkerer,0.0331,-0.3388,Mixed: non-English searches + brand lookups + topical searches,23.9,Person lookups (First AND Last) · median 20 chars,14.2,3.43
+analyst-062,org-010,public-sector incident response team,394,Domain sweeper,0.0908,-0.1968,Bare domain / URL lookups · median 12 chars,26.9,Source-filtered keyword (site: AND term),22.1,3.099
+analyst-063,org-010,public-sector incident response team,134,Brand checker,0.0472,-0.1576,Mixed: non-English searches + brand lookups + topical searches,20.1,Single brand or term lookups,15.7,3.17
+analyst-066,org-010,public-sector incident response team,169,Credential hunter,0.2696,0.0583,Credential lookups (credentials:domain),30.8,Single brand or term lookups,17.8,3.099
+analyst-068,org-010,public-sector incident response team,153,Actor tracker,-0.1707,-0.2501,Actor tracking (actor:handle) · telegram,19.6,Mixed: non-English searches + brand lookups + topical searches,15.7,3.199
+analyst-070,org-011,bank security operations centre,775,Brand checker,-0.256,0.1296,Single brand or term lookups,63.1,Mixed: non-English searches + brand lookups + topical searches,13.7,1.904
+analyst-072,org-011,bank security operations centre,211,Brand checker,-0.2879,-0.0451,Single brand or term lookups,32.7,Mixed: non-English searches + brand lookups + topical searches,29.4,2.432
+analyst-074,org-011,bank security operations centre,230,Credential hunter,0.3972,-0.0124,Credential lookups (credentials:domain),38.7,Mixed: non-English searches + brand lookups + topical searches,14.3,2.84
+analyst-075,org-012,managed security provider serving many clients,926,Credential hunter,0.2029,0.0137,Credential lookups (credentials:domain),28.0,Single brand or term lookups,22.5,2.656
+analyst-077,org-012,managed security provider serving many clients,231,Actor tracker,-0.1176,-0.4951,Source-filtered keyword (site: AND term),42.9,Mixed: non-English searches + brand lookups + topical searches,20.3,2.28
+analyst-078,org-012,managed security provider serving many clients,56,Actor tracker,0.032,-0.2398,Mixed: non-English searches + brand lookups + topical searches,33.9,Multi-word topical searches,25.0,2.615
+analyst-079,org-013,mid-size fintech fraud unit,313,Domain sweeper,0.1257,0.3249,Bare domain / URL lookups · median 12 chars,26.8,Marketplace filter with OR keyword groups,19.8,2.918
+analyst-080,org-013,mid-size fintech fraud unit,162,Boolean tinkerer,-0.0069,-0.0025,Mixed: non-English searches + brand lookups + topical searches,46.9,Hand-built boolean expressions (AND / OR groups),15.4,2.533
+analyst-082,org-013,mid-size fintech fraud unit,273,Marketplace scout,-0.0682,0.2392,Hand-built boolean expressions (AND / OR groups),22.0,Bare domain / URL lookups · median 12 chars,19.4,3.021
+analyst-083,org-013,mid-size fintech fraud unit,238,Marketplace scout,-0.1382,0.3037,Marketplace filter with OR keyword groups,44.1,Single brand or term lookups,20.6,2.357
+analyst-084,org-013,mid-size fintech fraud unit,74,Marketplace scout,0.1284,0.0761,Hand-built boolean expressions (AND / OR groups),23.0,Marketplace filter with OR keyword groups,20.3,2.943
+analyst-085,org-013,mid-size fintech fraud unit,74,Boolean tinkerer,-0.1589,-0.2712,Mixed: non-English searches + brand lookups + topical searches,21.6,Bare domain / URL lookups · median 12 chars,20.3,2.914
+analyst-086,org-013,mid-size fintech fraud unit,41,Marketplace scout,-0.0416,0.0468,Hand-built boolean expressions (AND / OR groups),34.1,Marketplace filter with OR keyword groups,19.5,2.88
+analyst-087,org-014,bank security operations centre,283,Credential hunter,0.5961,-0.0501,Credential lookups (credentials:domain),43.8,Hand-built boolean expressions (AND / OR groups),22.3,2.488
+analyst-088,org-014,bank security operations centre,672,Domain sweeper,-0.2061,0.0141,Single brand or term lookups,23.1,Source-filtered keyword (site: AND term),17.4,3.105
+analyst-089,org-014,bank security operations centre,81,Marketplace scout,0.2262,-0.2185,Marketplace filter with OR keyword groups,24.7,Mixed: non-English searches + brand lookups + topical searches,21.0,2.834
+analyst-090,org-015,enterprise third-party-risk team,70,Marketplace scout,0.0827,0.4466,Marketplace filter with OR keyword groups,31.4,Single brand or term lookups,28.6,2.382
+analyst-091,org-015,enterprise third-party-risk team,265,Marketplace scout,-0.0838,0.3751,Marketplace filter with OR keyword groups,34.0,Single brand or term lookups,30.9,2.256
+analyst-092,org-015,enterprise third-party-risk team,61,Boolean tinkerer,-0.2094,0.0745,Hand-built boolean expressions (AND / OR groups),34.4,Single brand or term lookups,23.0,2.667
+analyst-093,org-015,enterprise third-party-risk team,472,Brand checker,-0.0159,-0.0147,Single brand or term lookups,29.7,Mixed: non-English searches + brand lookups + topical searches,26.9,2.857
+analyst-094,org-016,global consumer-brand protection team,400,Brand checker,-0.1608,0.3164,Single brand or term lookups,40.0,Mixed: non-English searches + brand lookups + topical searches,19.2,2.551
+analyst-095,org-016,global consumer-brand protection team,369,Brand checker,-0.3538,0.2331,Single brand or term lookups,54.2,Mixed: non-English searches + brand lookups + topical searches,24.4,2.043
+analyst-096,org-016,global consumer-brand protection team,63,Domain sweeper,-0.2778,0.3287,Single brand or term lookups,38.1,Bare domain / URL lookups · median 12 chars,27.0,2.174
+analyst-097,org-017,public-sector incident response team,33,Actor tracker,-0.2042,0.1406,Single brand or term lookups,30.3,Mixed: non-English searches + brand lookups + topical searches,21.2,2.56
+analyst-099,org-017,public-sector incident response team,777,Handle chaser,0.0494,-0.1476,Mixed: non-English searches + brand lookups + topical searches,23.4,Tag browsing (tags:topic),9.4,3.722
+analyst-100,org-018,mid-size fintech fraud unit,185,Marketplace scout,0.0819,0.2596,Single brand or term lookups,28.6,Marketplace filter with OR keyword groups,27.6,2.887
+analyst-101,org-018,mid-size fintech fraud unit,371,Handle chaser,0.3656,0.0182,Credential lookups (credentials:domain),22.4,Mixed: non-English searches + brand lookups + topical searches,15.1,3.41
+analyst-102,org-018,mid-size fintech fraud unit,49,Brand checker,0.0837,0.1762,Mixed: non-English searches + brand lookups + topical searches,28.6,Single brand or term lookups,26.5,2.769
+analyst-103,org-018,mid-size fintech fraud unit,188,ID checker,0.1642,-0.1769,Number and ID lookups · median 12 chars,23.4,Mixed: non-English searches + brand lookups + topical searches,16.0,3.29
+analyst-104,org-019,global consumer-brand protection team,26,Actor tracker,0.0641,0.0676,Mixed: non-English searches + brand lookups + topical searches,26.9,Actor tracking (actor:handle) · telegram,23.1,2.642
+analyst-105,org-019,global consumer-brand protection team,267,Domain sweeper,-0.2029,-0.1287,Bare domain / URL lookups · median 12 chars,44.2,"Wildcard browsing (“*”, “word*”)",15.4,2.584
+analyst-106,org-019,global consumer-brand protection team,48,Domain sweeper,-0.4146,0.3573,Single brand or term lookups,43.8,Bare domain / URL lookups · median 12 chars,31.2,1.866
+analyst-107,org-019,global consumer-brand protection team,83,Boolean tinkerer,-0.1545,-0.2873,Hand-built boolean expressions (AND / OR groups),28.9,Person lookups (First AND Last) · median 20 chars,24.1,2.677
+analyst-108,org-019,global consumer-brand protection team,254,Actor tracker,-0.1579,-0.2428,Person lookups (First AND Last) · median 20 chars,26.8,"Wildcard browsing (“*”, “word*”)",25.6,2.613
+analyst-110,org-020,news and geopolitical monitoring desk,24,Brand checker,-0.2385,-0.0638,Mixed: non-English searches + brand lookups + topical searches,62.5,Single brand or term lookups,16.7,1.726
+analyst-111,org-020,news and geopolitical monitoring desk,262,Brand checker,-0.1567,0.0408,Single brand or term lookups,35.5,Mixed: non-English searches + brand lookups + topical searches,30.2,2.313
+analyst-112,org-020,news and geopolitical monitoring desk,117,ID checker,0.061,-0.4405,Number and ID lookups · median 12 chars,34.2,Mixed: non-English searches + brand lookups + topical searches,25.6,2.615
+analyst-114,org-020,news and geopolitical monitoring desk,30,ID checker,0.0282,0.0935,Mixed: non-English searches + brand lookups + topical searches,36.7,Number and ID lookups · median 12 chars,36.7,1.853
+analyst-115,org-020,news and geopolitical monitoring desk,22,ID checker,-0.1526,-0.0743,Mixed: non-English searches + brand lookups + topical searches,22.7,Single brand or term lookups,22.7,2.569
+analyst-116,org-020,news and geopolitical monitoring desk,203,Brand checker,-0.2201,-0.0246,Mixed: non-English searches + brand lookups + topical searches,49.8,Single brand or term lookups,26.1,2.179
+analyst-119,org-021,global consumer-brand protection team,109,Brand checker,-0.34,0.0149,Single brand or term lookups,37.6,Multi-word topical searches,17.4,2.495
+analyst-120,org-021,global consumer-brand protection team,266,Brand checker,-0.1065,-0.0563,Single brand or term lookups,28.9,Mixed: non-English searches + brand lookups + topical searches,21.8,2.78
+analyst-121,org-021,global consumer-brand protection team,217,Brand checker,-0.2205,-0.0106,Single brand or term lookups,35.0,Source-filtered keyword (site: AND term),12.0,2.952
+analyst-122,org-022,mid-size fintech fraud unit,399,Credential hunter,0.6718,0.3004,Credential lookups (credentials:domain),62.9,"Wildcard browsing (“*”, “word*”)",18.5,1.721
+analyst-123,org-022,mid-size fintech fraud unit,30,Marketplace scout,0.3951,-0.0698,"Wildcard browsing (“*”, “word*”)",33.3,Marketplace filter with OR keyword groups,20.0,2.524
+analyst-124,org-022,mid-size fintech fraud unit,171,Credential hunter,0.7014,0.3576,Credential lookups (credentials:domain),77.8,Marketplace filter with OR keyword groups,8.2,1.346
+analyst-125,org-023,managed security provider serving many clients,195,Actor tracker,-0.1018,-0.2577,Mixed: non-English searches + brand lookups + topical searches,37.9,Source-filtered keyword (site: AND term),17.4,2.791
+analyst-126,org-023,managed security provider serving many clients,355,Actor tracker,-0.0979,-0.1881,Mixed: non-English searches + brand lookups + topical searches,33.0,Multi-word topical searches,16.6,2.722
+analyst-129,org-024,news and geopolitical monitoring desk,52,Boolean tinkerer,0.3697,-0.2346,Hand-built boolean expressions (AND / OR groups),23.1,Number and ID lookups · median 12 chars,21.2,2.709
+analyst-130,org-024,news and geopolitical monitoring desk,69,Credential hunter,0.4781,0.3933,Credential lookups (credentials:domain),65.2,Single brand or term lookups,23.2,1.367
+analyst-131,org-024,news and geopolitical monitoring desk,38,Boolean tinkerer,0.1624,-0.1019,Hand-built boolean expressions (AND / OR groups),55.3,Mixed: non-English searches + brand lookups + topical searches,13.2,2.265
+analyst-132,org-024,news and geopolitical monitoring desk,242,Boolean tinkerer,-0.2297,-0.0276,Mixed: non-English searches + brand lookups + topical searches,28.9,Single brand or term lookups,25.6,2.507
+analyst-133,org-024,news and geopolitical monitoring desk,115,Credential hunter,0.524,-0.2727,Credential lookups (credentials:domain),28.7,Hand-built boolean expressions (AND / OR groups),21.7,2.656
+analyst-134,org-025,enterprise third-party-risk team,32,Domain sweeper,-0.2112,-0.0257,Bare domain / URL lookups · median 12 chars,84.4,Mixed: non-English searches + brand lookups + topical searches,9.4,0.839
+analyst-135,org-025,enterprise third-party-risk team,427,Domain sweeper,-0.1987,0.1199,Single brand or term lookups,25.8,Bare domain / URL lookups · median 12 chars,23.0,2.884
+analyst-138,org-026,critical-infrastructure operator,438,Brand checker,-0.2771,0.1774,Single brand or term lookups,49.1,Mixed: non-English searches + brand lookups + topical searches,21.9,2.337
+analyst-139,org-027,enterprise third-party-risk team,299,Boolean tinkerer,0.0072,-0.1288,Tag browsing (tags:topic),21.1,Mixed: non-English searches + brand lookups + topical searches,15.4,3.384
+analyst-140,org-027,enterprise third-party-risk team,88,Actor tracker,-0.1537,-0.2681,Source-filtered keyword (site: AND term),25.0,"Wildcard browsing (“*”, “word*”)",18.2,2.917
+analyst-143,org-028,managed security provider serving many clients,102,Brand checker,-0.1969,0.1055,Single brand or term lookups,39.2,Mixed: non-English searches + brand lookups + topical searches,32.4,2.166
+analyst-144,org-028,managed security provider serving many clients,292,Handle chaser,0.1155,-0.1628,Email and handle lookups,24.0,Mixed: non-English searches + brand lookups + topical searches,22.9,3.205
+analyst-145,org-029,enterprise third-party-risk team,126,Handle chaser,-0.0669,0.0336,Single brand or term lookups,34.9,Email and handle lookups,17.5,2.874
+analyst-146,org-029,enterprise third-party-risk team,213,Brand checker,-0.1708,-0.0078,Mixed: non-English searches + brand lookups + topical searches,32.4,Single brand or term lookups,27.2,2.544
+analyst-147,org-029,enterprise third-party-risk team,45,Brand checker,-0.0516,0.3731,Single brand or term lookups,60.0,Mixed: non-English searches + brand lookups + topical searches,13.3,1.799
+analyst-149,org-030,mid-size fintech fraud unit,374,Brand checker,0.0377,0.281,Single brand or term lookups,42.2,Credential lookups (credentials:domain),19.5,2.449
+analyst-151,org-031,enterprise third-party-risk team,278,Marketplace scout,0.0763,0.1502,Marketplace filter with OR keyword groups,70.1,Mixed: non-English searches + brand lookups + topical searches,8.3,1.822
+analyst-152,org-031,enterprise third-party-risk team,44,Actor tracker,-0.2546,-0.1127,Mixed: non-English searches + brand lookups + topical searches,27.3,Single brand or term lookups,22.7,2.701
+analyst-153,org-032,enterprise third-party-risk team,101,Brand checker,-0.2508,0.2746,Single brand or term lookups,46.5,Bare domain / URL lookups · median 12 chars,14.9,2.534
+analyst-154,org-032,enterprise third-party-risk team,68,Actor tracker,0.1642,-0.0464,Source-filtered keyword (site: AND term),44.1,Mixed: non-English searches + brand lookups + topical searches,20.6,2.138
+analyst-156,org-032,enterprise third-party-risk team,161,Actor tracker,0.0021,-0.3107,Mixed: non-English searches + brand lookups + topical searches,25.5,Multi-word topical searches,24.2,2.646
+analyst-157,org-033,global consumer-brand protection team,37,Boolean tinkerer,-0.2124,-0.3353,Person lookups (First AND Last) · median 20 chars,37.8,Bare domain / URL lookups · median 12 chars,18.9,2.264
+analyst-158,org-033,global consumer-brand protection team,293,Domain sweeper,-0.2484,-0.2249,Bare domain / URL lookups · median 12 chars,24.9,Mixed: non-English searches + brand lookups + topical searches,22.9,2.623
+analyst-159,org-034,managed security provider serving many clients,317,Brand checker,-0.2105,0.0438,Single brand or term lookups,27.4,Mixed: non-English searches + brand lookups + topical searches,17.4,3.164
+analyst-160,org-035,global consumer-brand protection team,62,Boolean tinkerer,-0.0973,-0.0896,Hand-built boolean expressions (AND / OR groups),61.3,Mixed: non-English searches + brand lookups + topical searches,22.6,1.614
+analyst-161,org-035,global consumer-brand protection team,47,ID checker,0.2148,0.0829,Number and ID lookups · median 12 chars,27.7,Single brand or term lookups,25.5,2.554
+analyst-162,org-035,global consumer-brand protection team,34,Boolean tinkerer,-0.0133,-0.2242,Hand-built boolean expressions (AND / OR groups),41.2,Number and ID lookups · median 12 chars,17.6,2.523
+analyst-163,org-035,global consumer-brand protection team,156,Actor tracker,0.0299,-0.0807,Single brand or term lookups,23.1,Source-filtered keyword (site: AND term),23.1,2.881
+analyst-166,org-036,critical-infrastructure operator,282,ID checker,0.0967,-0.4489,Number and ID lookups · median 12 chars,21.3,Quoted phrase with exclusions,15.6,3.2
+analyst-167,org-037,mid-size fintech fraud unit,284,Actor tracker,0.0242,-0.2476,Mixed: non-English searches + brand lookups + topical searches,23.2,Source-filtered keyword (site: AND term),21.5,3.148
+analyst-168,org-038,public-sector incident response team,141,Brand checker,-0.2795,0.0614,Single brand or term lookups,36.9,Mixed: non-English searches + brand lookups + topical searches,19.9,2.634
+analyst-170,org-038,public-sector incident response team,81,Domain sweeper,-0.1981,-0.0461,Mixed: non-English searches + brand lookups + topical searches,32.1,Single brand or term lookups,14.8,2.92
+analyst-171,org-038,public-sector incident response team,29,Actor tracker,-0.0355,0.082,Source-filtered keyword (site: AND term),34.5,Single brand or term lookups,31.0,2.315
+analyst-172,org-039,global consumer-brand protection team,90,Actor tracker,-0.3268,-0.08,Mixed: non-English searches + brand lookups + topical searches,26.7,Single brand or term lookups,22.2,2.993
+analyst-173,org-039,global consumer-brand protection team,168,Actor tracker,-0.227,-0.0926,Actor tracking (actor:handle) · telegram,21.4,Actor tracking (actor:handle) · median 18 chars,19.0,2.967
+analyst-175,org-040,bank security operations centre,224,Handle chaser,-0.0525,-0.0177,Mixed: non-English searches + brand lookups + topical searches,54.0,Single brand or term lookups,10.3,2.492
+analyst-181,org-041,bank security operations centre,25,Domain sweeper,-0.3178,0.189,Bare domain / URL lookups · median 12 chars,52.0,Single brand or term lookups,20.0,1.791
+analyst-183,org-041,bank security operations centre,21,ID checker,-0.0241,-0.2393,Person lookups (First AND Last) · median 20 chars,23.8,Single brand or term lookups,14.3,2.874
+analyst-184,org-041,bank security operations centre,55,ID checker,0.264,-0.532,Number and ID lookups · median 12 chars,30.9,Number and ID lookups · median 10 chars,16.4,2.829
+analyst-185,org-041,bank security operations centre,142,Boolean tinkerer,-0.0173,-0.2143,Hand-built boolean expressions (AND / OR groups),51.4,Mixed: non-English searches + brand lookups + topical searches,12.0,2.317
+analyst-187,org-042,managed security provider serving many clients,71,Brand checker,-0.3135,0.1901,Single brand or term lookups,52.1,Mixed: non-English searches + brand lookups + topical searches,18.3,2.223
+analyst-190,org-042,managed security provider serving many clients,130,Brand checker,-0.0905,0.005,Single brand or term lookups,33.8,Number and ID lookups · median 12 chars,16.2,2.892
+analyst-191,org-043,public-sector incident response team,70,Brand checker,-0.3196,0.1199,Single brand or term lookups,51.4,Source-filtered keyword (site: AND term),21.4,2.176
+analyst-192,org-043,public-sector incident response team,37,ID checker,-0.0179,0.175,"Wildcard browsing (“*”, “word*”)",54.1,Single brand or term lookups,24.3,1.734
+analyst-193,org-043,public-sector incident response team,110,Brand checker,-0.2069,0.2632,Single brand or term lookups,43.6,Mixed: non-English searches + brand lookups + topical searches,24.5,2.414
+analyst-196,org-044,public-sector incident response team,202,Brand checker,0.0361,0.1165,Single brand or term lookups,32.7,Mixed: non-English searches + brand lookups + topical searches,22.3,2.202
+analyst-198,org-045,public-sector incident response team,194,Boolean tinkerer,0.1389,-0.0029,"Wildcard browsing (“*”, “word*”)",30.4,Mixed: non-English searches + brand lookups + topical searches,17.0,2.985
+analyst-199,org-046,mid-size fintech fraud unit,78,Marketplace scout,-0.0148,0.2077,Marketplace filter with OR keyword groups,26.9,Mixed: non-English searches + brand lookups + topical searches,16.7,3.018
+analyst-200,org-046,mid-size fintech fraud unit,116,Marketplace scout,0.351,0.0747,Marketplace filter with OR keyword groups,26.7,Credential lookups (credentials:domain),18.1,3.086
+analyst-202,org-047,public-sector incident response team,81,Brand checker,0.0148,0.2,Mixed: non-English searches + brand lookups + topical searches,25.9,Single brand or term lookups,22.2,2.833
+analyst-203,org-047,public-sector incident response team,90,Actor tracker,-0.0671,-0.245,Mixed: non-English searches + brand lookups + topical searches,21.1,Number and ID lookups · median 12 chars,15.6,3.306
+analyst-205,org-048,enterprise third-party-risk team,182,Credential hunter,0.3026,0.001,Credential lookups (credentials:domain),25.8,Single brand or term lookups,13.7,3.078
+analyst-206,org-049,global consumer-brand protection team,187,Handle chaser,0.1729,0.0643,Email and handle lookups,19.8,Single brand or term lookups,16.6,3.371
+analyst-207,org-050,global consumer-brand protection team,174,Credential hunter,0.4725,0.0501,Credential lookups (credentials:domain),53.4,Person lookups (First AND Last) · median 20 chars,10.9,2.357
+analyst-209,org-051,mid-size fintech fraud unit,71,Domain sweeper,-0.2426,-0.1517,Bare domain / URL lookups · median 12 chars,35.2,Mixed: non-English searches + brand lookups + topical searches,23.9,2.5
+analyst-210,org-051,mid-size fintech fraud unit,95,Boolean tinkerer,-0.0459,-0.5298,Mixed: non-English searches + brand lookups + topical searches,33.7,Source-filtered keyword (site: AND term),21.1,2.412
+analyst-211,org-052,managed security provider serving many clients,81,ID checker,0.147,0.0314,Number and ID lookups · median 12 chars,29.6,"Wildcard browsing (“*”, “word*”)",24.7,2.586
+analyst-212,org-052,managed security provider serving many clients,60,Boolean tinkerer,0.0033,-0.1547,"Wildcard browsing (“*”, “word*”)",36.7,Actor tracking (actor:handle) · median 18 chars,21.7,2.633
+analyst-213,org-052,managed security provider serving many clients,22,Actor tracker,-0.1401,-0.2522,Person lookups (First AND Last) · median 20 chars,36.4,Source-filtered keyword (site: AND term),22.7,2.534
+analyst-214,org-053,managed security provider serving many clients,154,Domain sweeper,-0.0572,0.08,Bare domain / URL lookups · median 12 chars,26.0,Email and handle lookups,20.1,3.112
+analyst-216,org-054,news and geopolitical monitoring desk,85,Brand checker,-0.1852,-0.0668,Single brand or term lookups,32.9,Mixed: non-English searches + brand lookups + topical searches,27.1,2.378
+analyst-217,org-054,news and geopolitical monitoring desk,74,Brand checker,-0.2728,-0.0926,Mixed: non-English searches + brand lookups + topical searches,51.4,Single brand or term lookups,14.9,2.326
+analyst-218,org-055,public-sector incident response team,124,Brand checker,-0.3703,0.3408,Single brand or term lookups,52.4,Mixed: non-English searches + brand lookups + topical searches,41.1,1.388
+analyst-219,org-055,public-sector incident response team,31,Brand checker,-0.3024,0.2283,Single brand or term lookups,48.4,Mixed: non-English searches + brand lookups + topical searches,22.6,2.147
+analyst-221,org-056,public-sector incident response team,152,Handle chaser,0.1888,-0.0961,Mixed: non-English searches + brand lookups + topical searches,41.4,Credential lookups (credentials:domain),19.7,2.701
+analyst-222,org-057,managed security provider serving many clients,33,Handle chaser,0.1616,0.1163,Single brand or term lookups,30.3,Email and handle lookups,15.2,2.852
+analyst-223,org-057,managed security provider serving many clients,114,Marketplace scout,0.1995,0.0471,Hand-built boolean expressions (AND / OR groups),22.8,Email and handle lookups,18.4,3.199
+analyst-226,org-058,global consumer-brand protection team,112,Credential hunter,0.6345,0.03,Credential lookups (credentials:domain),61.6,Person lookups (First AND Last) · median 20 chars,8.0,2.175
+analyst-228,org-059,managed security provider serving many clients,138,Brand checker,-0.2916,0.3418,Single brand or term lookups,48.6,Mixed: non-English searches + brand lookups + topical searches,31.9,1.877
+analyst-229,org-060,managed security provider serving many clients,21,Handle chaser,0.4847,-0.2862,Credential lookups (credentials:domain),23.8,Mixed: non-English searches + brand lookups + topical searches,14.3,3.065
+analyst-230,org-060,managed security provider serving many clients,100,Credential hunter,0.3985,-0.1464,Credential lookups (credentials:domain),33.0,Source-filtered keyword (site: AND term),17.0,2.786
+analyst-233,org-061,enterprise third-party-risk team,126,Handle chaser,-0.0083,-0.0341,Email and handle lookups,21.4,Single brand or term lookups,18.3,3.203
+analyst-234,org-062,news and geopolitical monitoring desk,123,ID checker,0.2497,-0.2203,Number and ID lookups · median 12 chars,35.8,Bare domain / URL lookups · median 12 chars,22.0,2.615
+analyst-236,org-063,mid-size fintech fraud unit,109,Credential hunter,0.7099,0.318,Credential lookups (credentials:domain),75.2,"Wildcard browsing (“*”, “word*”)",7.3,1.435
+analyst-238,org-064,bank security operations centre,113,Credential hunter,0.3294,0.2059,Credential lookups (credentials:domain),47.8,Mixed: non-English searches + brand lookups + topical searches,29.2,2.005
+analyst-241,org-065,bank security operations centre,112,Domain sweeper,-0.0821,0.2332,Bare domain / URL lookups · median 12 chars,25.9,Marketplace filter with OR keyword groups,21.4,3.148
+analyst-242,org-066,global consumer-brand protection team,107,Brand checker,-0.1172,0.2623,Single brand or term lookups,43.0,Mixed: non-English searches + brand lookups + topical searches,21.5,2.525
+analyst-245,org-067,mid-size fintech fraud unit,98,Marketplace scout,0.1966,0.0052,Marketplace filter with OR keyword groups,39.8,Mixed: non-English searches + brand lookups + topical searches,21.4,2.594
+analyst-247,org-068,critical-infrastructure operator,106,Boolean tinkerer,-0.0675,-0.0954,Hand-built boolean expressions (AND / OR groups),41.5,Bare domain / URL lookups · median 12 chars,13.2,2.618
+analyst-249,org-069,critical-infrastructure operator,91,Boolean tinkerer,-0.0632,-0.1956,Mixed: non-English searches + brand lookups + topical searches,22.0,"Wildcard browsing (“*”, “word*”)",18.7,3.412
+analyst-250,org-070,news and geopolitical monitoring desk,81,Boolean tinkerer,-0.1699,-0.1081,Hand-built boolean expressions (AND / OR groups),38.3,Mixed: non-English searches + brand lookups + topical searches,23.5,2.526
+analyst-251,org-070,news and geopolitical monitoring desk,20,ID checker,-0.0766,0.0069,Number and ID lookups · median 12 chars,40.0,Mixed: non-English searches + brand lookups + topical searches,20.0,2.222
+analyst-254,org-071,global consumer-brand protection team,95,Handle chaser,0.1049,-0.3853,Mixed: non-English searches + brand lookups + topical searches,36.8,Number and ID lookups · median 12 chars,16.8,2.827
+analyst-255,org-072,global consumer-brand protection team,73,Actor tracker,0.0725,0.1227,Single brand or term lookups,20.5,Credential lookups (credentials:domain),20.5,3.206
+analyst-256,org-072,global consumer-brand protection team,26,Domain sweeper,-0.1283,-0.0263,Mixed: non-English searches + brand lookups + topical searches,34.6,Bare domain / URL lookups · median 12 chars,19.2,2.556
+analyst-258,org-073,news and geopolitical monitoring desk,97,Actor tracker,-0.1488,-0.2209,Source-filtered keyword (site: AND term),33.0,Mixed: non-English searches + brand lookups + topical searches,24.7,2.486
+analyst-259,org-074,news and geopolitical monitoring desk,71,Brand checker,0.1039,0.0396,Quoted phrase with exclusions,25.4,Mixed: non-English searches + brand lookups + topical searches,23.9,2.805
+analyst-260,org-074,news and geopolitical monitoring desk,22,ID checker,0.0799,-0.0528,"Wildcard browsing (“*”, “word*”)",27.3,Single brand or term lookups,18.2,2.72
+analyst-261,org-075,enterprise third-party-risk team,87,Credential hunter,0.1504,-0.0531,Mixed: non-English searches + brand lookups + topical searches,42.5,Credential lookups (credentials:domain),19.5,2.565
+analyst-264,org-076,enterprise third-party-risk team,37,Handle chaser,0.2605,-0.1027,Mixed: non-English searches + brand lookups + topical searches,18.9,Credential lookups (credentials:domain),18.9,2.856
+analyst-265,org-076,enterprise third-party-risk team,52,Domain sweeper,-0.3299,0.0593,Single brand or term lookups,23.1,Bare domain / URL lookups · median 12 chars,17.3,2.831
+analyst-266,org-077,news and geopolitical monitoring desk,88,Brand checker,-0.1226,-0.1341,Mixed: non-English searches + brand lookups + topical searches,39.8,Single brand or term lookups,21.6,2.652
+analyst-267,org-078,bank security operations centre,28,Brand checker,-0.3118,-0.1062,Single brand or term lookups,32.1,Mixed: non-English searches + brand lookups + topical searches,21.4,2.439
+analyst-268,org-078,bank security operations centre,53,ID checker,0.2027,-0.0778,Number and ID lookups · median 12 chars,37.7,Mixed: non-English searches + brand lookups + topical searches,13.2,2.671
+analyst-271,org-079,critical-infrastructure operator,84,Domain sweeper,-0.0894,0.1694,Mixed: non-English searches + brand lookups + topical searches,32.1,Bare domain / URL lookups · median 12 chars,26.2,2.728
+analyst-275,org-080,critical-infrastructure operator,72,Actor tracker,-0.2607,-0.1674,Actor tracking (actor:handle) · telegram,15.3,Source-filtered keyword (site: AND term),11.1,3.433
+analyst-278,org-081,enterprise third-party-risk team,74,Credential hunter,0.3674,0.0986,Credential lookups (credentials:domain),44.6,Mixed: non-English searches + brand lookups + topical searches,10.8,2.75
+analyst-280,org-082,news and geopolitical monitoring desk,26,Credential hunter,0.8431,0.0678,Credential lookups (credentials:domain),69.2,Number and ID lookups · median 12 chars,11.5,1.554
+analyst-282,org-082,news and geopolitical monitoring desk,47,Boolean tinkerer,0.0887,-0.0594,Mixed: non-English searches + brand lookups + topical searches,23.4,Credential lookups (credentials:domain),12.8,3.362
+analyst-283,org-083,bank security operations centre,78,ID checker,-0.021,-0.1258,Number and ID lookups · median 12 chars,28.2,Single brand or term lookups,17.9,2.845
+analyst-284,org-084,bank security operations centre,22,Credential hunter,0.3113,0.3468,Credential lookups (credentials:domain),45.5,Single brand or term lookups,27.3,1.881
+analyst-287,org-084,bank security operations centre,35,Boolean tinkerer,-0.1891,-0.0418,Hand-built boolean expressions (AND / OR groups),42.9,Single brand or term lookups,14.3,2.566
+analyst-288,org-085,mid-size fintech fraud unit,24,Marketplace scout,-0.0439,0.1616,Marketplace filter with OR keyword groups,33.3,Email and handle lookups,20.8,2.486
+analyst-289,org-085,mid-size fintech fraud unit,53,Handle chaser,0.3238,-0.1401,Number and ID lookups · median 12 chars,20.8,Email and handle lookups,15.1,3.291
+analyst-291,org-086,managed security provider serving many clients,73,Brand checker,-0.1123,0.1715,Single brand or term lookups,38.4,Mixed: non-English searches + brand lookups + topical searches,20.5,2.76
+analyst-292,org-087,mid-size fintech fraud unit,35,Marketplace scout,0.2661,0.3285,Marketplace filter with OR keyword groups,34.3,Quoted phrase with exclusions,25.7,2.606
+analyst-293,org-087,mid-size fintech fraud unit,39,Handle chaser,0.1414,0.0186,Mixed: non-English searches + brand lookups + topical searches,30.8,Email and handle lookups,23.1,2.929
+analyst-296,org-088,news and geopolitical monitoring desk,30,Boolean tinkerer,-0.245,-0.1339,Mixed: non-English searches + brand lookups + topical searches,53.3,Hand-built boolean expressions (AND / OR groups),20.0,2.098
+analyst-297,org-088,news and geopolitical monitoring desk,33,ID checker,0.1771,0.0143,Number and ID lookups · median 12 chars,36.4,Person lookups (First AND Last) · median 20 chars,18.2,2.737
+analyst-300,org-089,critical-infrastructure operator,74,Actor tracker,0.09,-0.3994,Mixed: non-English searches + brand lookups + topical searches,29.7,Source-filtered keyword (site: AND term),25.7,2.68
+analyst-302,org-090,enterprise third-party-risk team,73,Handle chaser,0.4272,0.0547,Credential lookups (credentials:domain),21.9,Source-filtered keyword (site: AND term),17.8,3.141
+analyst-303,org-091,managed security provider serving many clients,54,Brand checker,-0.3497,0.2089,Single brand or term lookups,63.0,Mixed: non-English searches + brand lookups + topical searches,18.5,1.811
+analyst-305,org-092,public-sector incident response team,68,Credential hunter,0.7738,0.3264,Credential lookups (credentials:domain),76.5,Marketplace filter with OR keyword groups,8.8,1.371
+analyst-306,org-093,global consumer-brand protection team,67,Domain sweeper,-0.1405,-0.0401,Mixed: non-English searches + brand lookups + topical searches,26.9,Bare domain / URL lookups · median 12 chars,19.4,2.822
+analyst-307,org-094,public-sector incident response team,29,Actor tracker,-0.1962,-0.3086,Source-filtered keyword (site: AND term),24.1,Mixed: non-English searches + brand lookups + topical searches,20.7,2.9
+analyst-308,org-094,public-sector incident response team,37,Handle chaser,0.065,-0.5371,Multi-word topical searches,32.4,Mixed: non-English searches + brand lookups + topical searches,27.0,2.676
+analyst-311,org-095,critical-infrastructure operator,49,ID checker,0.3416,-0.2855,"Wildcard browsing (“*”, “word*”)",42.9,Number and ID lookups · median 12 chars,14.3,2.679
+analyst-313,org-096,managed security provider serving many clients,62,Marketplace scout,-0.0653,0.0802,Mixed: non-English searches + brand lookups + topical searches,37.1,Marketplace filter with OR keyword groups,27.4,2.394
+analyst-317,org-097,managed security provider serving many clients,35,ID checker,-0.0,-0.4267,Number and ID lookups · median 12 chars,22.9,Source-filtered keyword (site: AND term),14.3,3.176
+analyst-318,org-098,bank security operations centre,60,Handle chaser,0.1907,0.0765,Email and handle lookups,30.0,Credential lookups (credentials:domain),15.0,3.114
+analyst-320,org-099,enterprise third-party-risk team,59,Boolean tinkerer,-0.24,-0.1584,Mixed: non-English searches + brand lookups + topical searches,35.6,Hand-built boolean expressions (AND / OR groups),22.0,2.401
+analyst-326,org-100,bank security operations centre,41,Marketplace scout,0.0138,0.1743,Marketplace filter with OR keyword groups,39.0,Single brand or term lookups,19.5,2.439
+analyst-328,org-101,managed security provider serving many clients,54,Marketplace scout,-0.0938,0.2225,Marketplace filter with OR keyword groups,44.4,Single brand or term lookups,13.0,2.791
+analyst-329,org-102,managed security provider serving many clients,57,Brand checker,0.0743,0.3228,Mixed: non-English searches + brand lookups + topical searches,40.4,Single brand or term lookups,22.8,2.247
+analyst-331,org-103,global consumer-brand protection team,55,Handle chaser,-0.0254,0.023,Mixed: non-English searches + brand lookups + topical searches,23.6,Single brand or term lookups,14.5,3.291
+analyst-332,org-104,managed security provider serving many clients,56,Marketplace scout,-0.0978,0.1029,Marketplace filter with OR keyword groups,41.1,Single brand or term lookups,14.3,2.759
+analyst-333,org-105,managed security provider serving many clients,36,Brand checker,-0.2973,0.1524,Single brand or term lookups,36.1,Mixed: non-English searches + brand lookups + topical searches,19.4,2.632
+analyst-334,org-105,managed security provider serving many clients,20,ID checker,-0.1298,-0.1081,Mixed: non-English searches + brand lookups + topical searches,35.0,Number and ID lookups · median 12 chars,15.0,2.764
+analyst-335,org-106,public-sector incident response team,55,Brand checker,0.0477,0.1888,Single brand or term lookups,29.1,Mixed: non-English searches + brand lookups + topical searches,25.5,2.615
+analyst-337,org-107,global consumer-brand protection team,50,Domain sweeper,-0.1524,0.1614,Bare domain / URL lookups · median 12 chars,66.0,Bare domain / URL lookups · median 22 chars,12.0,1.804
+analyst-339,org-108,managed security provider serving many clients,52,Marketplace scout,0.0172,0.3374,Marketplace filter with OR keyword groups,38.5,Mixed: non-English searches + brand lookups + topical searches,28.8,2.326
+analyst-340,org-109,managed security provider serving many clients,54,Brand checker,0.1012,0.0827,Mixed: non-English searches + brand lookups + topical searches,24.1,Single brand or term lookups,24.1,2.582
+analyst-341,org-110,global consumer-brand protection team,52,ID checker,0.0212,-0.054,Number and ID lookups · median 12 chars,26.9,Single brand or term lookups,23.1,2.623
+analyst-342,org-111,bank security operations centre,51,Actor tracker,-0.0212,0.067,Mixed: non-English searches + brand lookups + topical searches,29.4,Source-filtered keyword (site: AND term),25.5,2.585
+analyst-343,org-112,mid-size fintech fraud unit,51,Brand checker,-0.0004,-0.1085,Mixed: non-English searches + brand lookups + topical searches,23.5,Person lookups (First AND Last) · median 20 chars,17.6,2.924
+analyst-344,org-113,mid-size fintech fraud unit,50,Handle chaser,-0.1922,-0.0246,Mixed: non-English searches + brand lookups + topical searches,24.0,Single brand or term lookups,16.0,3.2
+analyst-345,org-114,public-sector incident response team,47,Handle chaser,0.3844,-0.1526,Credential lookups (credentials:domain),21.3,"Wildcard browsing (“*”, “word*”)",19.1,3.136
+analyst-347,org-115,public-sector incident response team,49,Actor tracker,0.1388,-0.2229,Person lookups (First AND Last) · median 20 chars,26.5,Mixed: non-English searches + brand lookups + topical searches,14.3,3.028
+analyst-348,org-116,enterprise third-party-risk team,33,Actor tracker,-0.2844,-0.0477,Single brand or term lookups,27.3,Mixed: non-English searches + brand lookups + topical searches,18.2,2.767
+analyst-353,org-117,mid-size fintech fraud unit,37,Boolean tinkerer,0.0648,-0.2847,"Wildcard browsing (“*”, “word*”)",21.6,"Wildcard browsing (“*”, “word*”)",21.6,2.908
+analyst-355,org-118,mid-size fintech fraud unit,41,Brand checker,-0.2952,0.0842,Mixed: non-English searches + brand lookups + topical searches,36.6,Single brand or term lookups,36.6,2.139
+analyst-357,org-119,managed security provider serving many clients,43,Domain sweeper,-0.1846,0.1827,Mixed: non-English searches + brand lookups + topical searches,20.9,Actor tracking (actor:handle) · telegram,20.9,2.908
+analyst-360,org-120,mid-size fintech fraud unit,43,Handle chaser,0.3126,-0.2639,Multi-word topical searches,23.3,Mixed: non-English searches + brand lookups + topical searches,16.3,2.905
+analyst-361,org-121,global consumer-brand protection team,45,Actor tracker,-0.0664,-0.269,Actor tracking (actor:handle) · telegram,33.3,Actor tracking (actor:handle) · median 18 chars,33.3,2.132
+analyst-362,org-122,enterprise third-party-risk team,45,Brand checker,-0.2996,0.0954,Single brand or term lookups,44.4,Mixed: non-English searches + brand lookups + topical searches,17.8,2.141
+analyst-363,org-123,managed security provider serving many clients,30,Brand checker,-0.3533,0.4307,Single brand or term lookups,63.3,Mixed: non-English searches + brand lookups + topical searches,13.3,1.658
+analyst-366,org-124,critical-infrastructure operator,26,Brand checker,-0.212,-0.1059,Mixed: non-English searches + brand lookups + topical searches,23.1,Single brand or term lookups,19.2,2.874
+analyst-370,org-125,managed security provider serving many clients,41,Domain sweeper,0.1391,-0.1115,Credential lookups (credentials:domain),14.6,Bare domain / URL lookups · median 12 chars,12.2,3.486
+analyst-371,org-126,mid-size fintech fraud unit,41,Handle chaser,0.1478,-0.0837,Multi-word topical searches,26.8,Single brand or term lookups,19.5,2.697
+analyst-372,org-127,managed security provider serving many clients,40,Marketplace scout,-0.1181,0.4826,Single brand or term lookups,47.5,Marketplace filter with OR keyword groups,20.0,2.285
+analyst-373,org-128,news and geopolitical monitoring desk,34,Marketplace scout,-0.2672,0.1921,Single brand or term lookups,32.4,Mixed: non-English searches + brand lookups + topical searches,29.4,2.296
+analyst-375,org-129,bank security operations centre,38,Marketplace scout,-0.0331,0.3592,Marketplace filter with OR keyword groups,47.4,Mixed: non-English searches + brand lookups + topical searches,15.8,2.404
+analyst-377,org-130,global consumer-brand protection team,38,Handle chaser,0.2206,0.2874,Bare domain / URL lookups · median 12 chars,21.1,Credential lookups (credentials:domain),18.4,2.944
+analyst-379,org-131,managed security provider serving many clients,32,Marketplace scout,-0.0238,0.3187,Single brand or term lookups,25.0,Mixed: non-English searches + brand lookups + topical searches,21.9,3.05
+analyst-381,org-132,mid-size fintech fraud unit,31,Brand checker,-0.1751,0.1184,Single brand or term lookups,35.5,Mixed: non-English searches + brand lookups + topical searches,29.0,2.108
+analyst-383,org-133,public-sector incident response team,38,Handle chaser,-0.0927,0.3493,Single brand or term lookups,36.8,Email and handle lookups,21.1,2.645
+analyst-384,org-134,mid-size fintech fraud unit,38,Credential hunter,0.4836,0.3061,Credential lookups (credentials:domain),63.2,Mixed: non-English searches + brand lookups + topical searches,15.8,1.586
+analyst-385,org-135,public-sector incident response team,37,Brand checker,-0.0702,0.2708,"Wildcard browsing (“*”, “word*”)",37.8,Single brand or term lookups,29.7,2.267
+analyst-386,org-136,news and geopolitical monitoring desk,22,ID checker,-0.0024,0.2773,Single brand or term lookups,45.5,"Wildcard browsing (“*”, “word*”)",22.7,2.115
+analyst-390,org-137,bank security operations centre,36,Marketplace scout,0.121,0.1524,Marketplace filter with OR keyword groups,27.8,Single brand or term lookups,16.7,2.917
+analyst-391,org-138,public-sector incident response team,36,Actor tracker,-0.1471,-0.2035,Source-filtered keyword (site: AND term),41.7,Person lookups (First AND Last) · median 20 chars,13.9,2.564
+analyst-393,org-139,global consumer-brand protection team,35,Marketplace scout,-0.1313,0.1386,Marketplace filter with OR keyword groups,40.0,Mixed: non-English searches + brand lookups + topical searches,17.1,2.513
+analyst-394,org-140,mid-size fintech fraud unit,35,Credential hunter,0.3716,-0.2215,Credential lookups (credentials:domain),20.0,Actor tracking (actor:handle) · median 22 chars,17.1,3.236
+analyst-395,org-141,bank security operations centre,34,Brand checker,-0.3382,0.3505,Single brand or term lookups,55.9,Bare domain / URL lookups · median 12 chars,17.6,1.776
+analyst-397,org-142,news and geopolitical monitoring desk,32,Marketplace scout,-0.1445,0.3652,Single brand or term lookups,56.2,Email and handle lookups,9.4,2.146
+analyst-399,org-143,managed security provider serving many clients,30,Credential hunter,0.4672,0.1612,Credential lookups (credentials:domain),46.7,Bare domain / URL lookups · median 12 chars,23.3,2.091
+analyst-401,org-144,global consumer-brand protection team,31,Credential hunter,0.3142,0.4719,Credential lookups (credentials:domain),35.5,Single brand or term lookups,22.6,2.5
+analyst-406,org-146,global consumer-brand protection team,32,Marketplace scout,-0.2916,0.3995,Single brand or term lookups,46.9,Mixed: non-English searches + brand lookups + topical searches,15.6,2.232
+analyst-407,org-147,mid-size fintech fraud unit,32,Handle chaser,0.1778,0.1695,Email and handle lookups,37.5,Single brand or term lookups,15.6,2.496
+analyst-408,org-148,mid-size fintech fraud unit,32,ID checker,0.0959,-0.3325,Number and ID lookups · median 12 chars,43.8,"Wildcard browsing (“*”, “word*”)",18.8,2.389
+analyst-410,org-149,managed security provider serving many clients,27,Brand checker,-0.3725,0.0035,Mixed: non-English searches + brand lookups + topical searches,40.7,Single brand or term lookups,33.3,2.141
+analyst-412,org-150,global consumer-brand protection team,30,Brand checker,-0.3056,0.2391,Single brand or term lookups,36.7,Mixed: non-English searches + brand lookups + topical searches,33.3,2.198
+analyst-413,org-151,enterprise third-party-risk team,31,Boolean tinkerer,0.1515,-0.0538,Hand-built boolean expressions (AND / OR groups),80.6,Mixed: non-English searches + brand lookups + topical searches,3.2,1.209
+analyst-414,org-152,news and geopolitical monitoring desk,30,Credential hunter,0.4658,0.1373,Credential lookups (credentials:domain),50.0,Single brand or term lookups,13.3,2.395
+analyst-415,org-153,mid-size fintech fraud unit,30,Marketplace scout,0.1876,-0.0305,Marketplace filter with OR keyword groups,40.0,Source-filtered keyword (site: AND term),30.0,2.297
+analyst-416,org-154,public-sector incident response team,29,Brand checker,-0.2526,-0.2418,Mixed: non-English searches + brand lookups + topical searches,31.0,Single brand or term lookups,20.7,2.253
+analyst-417,org-155,mid-size fintech fraud unit,29,Marketplace scout,0.064,0.1561,Marketplace filter with OR keyword groups,69.0,Bare domain / URL lookups · median 12 chars,10.3,1.644
+analyst-420,org-156,mid-size fintech fraud unit,24,Brand checker,-0.2693,-0.0873,Mixed: non-English searches + brand lookups + topical searches,29.2,Single brand or term lookups,25.0,2.64
+analyst-421,org-157,global consumer-brand protection team,28,Actor tracker,0.0157,-0.095,Source-filtered keyword (site: AND term),32.1,Bare domain / URL lookups · median 12 chars,14.3,2.976
+analyst-422,org-158,global consumer-brand protection team,28,Handle chaser,-0.0444,0.3072,Single brand or term lookups,42.9,Email and handle lookups,17.9,2.642
+analyst-423,org-159,public-sector incident response team,21,ID checker,0.0882,-0.4641,Number and ID lookups · median 12 chars,33.3,Mixed: non-English searches + brand lookups + topical searches,19.0,2.373
+analyst-425,org-160,mid-size fintech fraud unit,27,Credential hunter,0.4665,0.1356,Credential lookups (credentials:domain),51.9,Mixed: non-English searches + brand lookups + topical searches,14.8,2.058
+analyst-426,org-161,news and geopolitical monitoring desk,23,Actor tracker,-0.2709,-0.1595,Mixed: non-English searches + brand lookups + topical searches,43.5,Actor tracking (actor:handle) · telegram,17.4,2.471
+analyst-431,org-163,news and geopolitical monitoring desk,27,ID checker,0.2215,0.0671,Single brand or term lookups,25.9,Credential lookups (credentials:domain),18.5,2.68
+analyst-434,org-165,news and geopolitical monitoring desk,20,ID checker,0.1243,-0.3125,Number and ID lookups · median 12 chars,65.0,Mixed: non-English searches + brand lookups + topical searches,20.0,1.517
+analyst-437,org-166,critical-infrastructure operator,25,Actor tracker,-0.146,-0.2214,Source-filtered keyword (site: AND term),40.0,Single brand or term lookups,16.0,2.645
+analyst-438,org-167,mid-size fintech fraud unit,26,Handle chaser,0.1891,0.1111,Email and handle lookups,26.9,Number and ID lookups · median 10 chars,19.2,3.084
+analyst-439,org-168,global consumer-brand protection team,25,Marketplace scout,-0.0262,0.2362,Single brand or term lookups,16.0,Marketplace filter with OR keyword groups,16.0,3.364
+analyst-443,org-170,public-sector incident response team,25,Brand checker,0.0952,0.2521,Single brand or term lookups,36.0,Quoted phrase with exclusions,20.0,2.638
+analyst-444,org-171,public-sector incident response team,24,Domain sweeper,-0.2182,-0.128,Bare domain / URL lookups · median 12 chars,20.8,Source-filtered keyword (site: AND term),20.8,3.169
+analyst-445,org-172,managed security provider serving many clients,24,Handle chaser,-0.0576,-0.0215,Single brand or term lookups,16.7,Number and ID lookups · median 10 chars,12.5,3.324
+analyst-446,org-173,mid-size fintech fraud unit,24,Handle chaser,0.197,-0.0948,Multi-word topical searches,20.8,Mixed: non-English searches + brand lookups + topical searches,16.7,2.955
+analyst-447,org-174,global consumer-brand protection team,24,Credential hunter,0.4739,-0.1229,Credential lookups (credentials:domain),37.5,Mixed: non-English searches + brand lookups + topical searches,20.8,2.381
+analyst-448,org-175,mid-size fintech fraud unit,23,Credential hunter,0.665,-0.0787,Credential lookups (credentials:domain),60.9,Mixed: non-English searches + brand lookups + topical searches,13.0,1.912
+analyst-449,org-176,global consumer-brand protection team,22,Brand checker,-0.3006,0.2483,Single brand or term lookups,45.5,Mixed: non-English searches + brand lookups + topical searches,31.8,1.693
+analyst-451,org-177,critical-infrastructure operator,23,Marketplace scout,-0.0268,0.1312,Marketplace filter with OR keyword groups,30.4,Single brand or term lookups,13.0,2.842
+analyst-452,org-178,global consumer-brand protection team,23,Actor tracker,0.0209,-0.1272,Mixed: non-English searches + brand lookups + topical searches,26.1,Person lookups (First AND Last) · median 20 chars,21.7,2.877
+analyst-453,org-179,global consumer-brand protection team,23,Actor tracker,-0.18,-0.1037,Mixed: non-English searches + brand lookups + topical searches,26.1,Single brand or term lookups,17.4,2.893
+analyst-454,org-180,public-sector incident response team,23,Actor tracker,-0.1811,-0.229,Single brand or term lookups,17.4,Person lookups (First AND Last) · median 20 chars,17.4,3.067
+analyst-455,org-181,critical-infrastructure operator,22,Boolean tinkerer,-0.1467,0.0808,Hand-built boolean expressions (AND / OR groups),45.5,Mixed: non-English searches + brand lookups + topical searches,31.8,1.749
+analyst-459,org-183,managed security provider serving many clients,21,Boolean tinkerer,-0.1729,0.0149,Hand-built boolean expressions (AND / OR groups),23.8,Mixed: non-English searches + brand lookups + topical searches,19.0,2.756
+analyst-460,org-184,bank security operations centre,22,Credential hunter,0.2059,0.0123,Mixed: non-English searches + brand lookups + topical searches,36.4,Credential lookups (credentials:domain),22.7,2.659
+analyst-461,org-185,managed security provider serving many clients,21,Brand checker,-0.2848,0.1757,Mixed: non-English searches + brand lookups + topical searches,42.9,Single brand or term lookups,19.0,2.558
+analyst-464,org-187,global consumer-brand protection team,21,Domain sweeper,0.0609,0.105,Actor tracking (actor:handle) · median 22 chars,23.8,Mixed: non-English searches + brand lookups + topical searches,14.3,2.839
+analyst-465,org-188,mid-size fintech fraud unit,21,ID checker,-0.136,0.1111,Mixed: non-English searches + brand lookups + topical searches,47.6,Single brand or term lookups,14.3,2.262
+analyst-466,org-189,news and geopolitical monitoring desk,21,Credential hunter,0.4155,-0.2432,Credential lookups (credentials:domain),28.6,Tag browsing (tags:topic),19.0,2.761
+analyst-468,org-190,public-sector incident response team,20,Handle chaser,0.2516,-0.3621,Mixed: non-English searches + brand lookups + topical searches,30.0,Person lookups (First AND Last) · median 20 chars,15.0,2.809
+analyst-476,org-193,public-sector incident response team,20,Marketplace scout,0.0786,0.1542,Mixed: non-English searches + brand lookups + topical searches,30.0,Quoted phrase with exclusions,30.0,2.571
+analyst-479,org-195,bank security operations centre,20,Brand checker,-0.153,0.1792,Single brand or term lookups,40.0,Mixed: non-English searches + brand lookups + topical searches,20.0,2.622
+analyst-480,org-196,global consumer-brand protection team,20,Marketplace scout,0.242,-0.1005,Marketplace filter with OR keyword groups,25.0,Person lookups (First AND Last) · median 20 chars,20.0,2.941
+analyst-481,org-197,mid-size fintech fraud unit,20,Brand checker,-0.3635,0.3026,Single brand or term lookups,60.0,Mixed: non-English searches + brand lookups + topical searches,10.0,1.971

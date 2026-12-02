@@ -1,0 +1,28 @@
+statistic,original_log,synthetic,note
+queries,51901.0,51901.0,
+organisations,260.0,260.0,
+analysts,581.0,581.0,
+"query length, 25th percentile (chars)",11.0,10.0,
+"query length, median (chars)",20.0,20.0,
+"query length, 75th percentile (chars)",35.0,31.0,
+"query length, mean (chars)",63.56,56.77,approximate: a heavy tail is hard to match
+"query length, std (chars)",195.1,210.8,
+"query length, max (chars)",2002.0,2002.0,
+uses site: (%),14.0,14.4,
+uses credentials: (%),8.0,8.5,
+uses actor: (%),5.0,5.1,
+uses tags: (%),1.0,1.3,
+free text (%),73.0,72.6,
+empty-result share (response < 50 bytes),27.6,27.6,percent
+"correlation, length vs response size",0.042,-0.002,
+"busiest organisation, share of queries (%)",6.8,7.8,
+"top-10 organisations, share of queries (%)",45.1,45.5,
+organisations that write half the queries,12.0,12.0,
+organisation Gini,0.782,0.768,
+analyst Gini,0.754,0.757,
+"top-10 analysts, share of queries (%)",29.1,27.1,
+analysts with 5 or fewer queries,134.0,145.0,
+"char recipe, K=20, entities replaced: biggest cluster (%)",12.3,12.3,"check, not a target"
+"char recipe, K=20: org purity (weighted)",0.265,0.248,tuned by hand
+"char recipe, K=50: analyst purity (weighted)",0.259,0.233,tuned by hand
+"char recipe, K=50: analyst purity (median)",0.385,0.273,tuned by hand

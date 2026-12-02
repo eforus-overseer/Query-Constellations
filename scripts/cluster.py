@@ -1,0 +1,463 @@
+#!/usr/bin/env python3
+"""Cluster the synthetic query log and write everything the site needs to results/.
+
+Pipeline (mirrors the original research notebook, minus the notebook-only parts):
+
+  1. EDA: query length, operators, response size, empty results, concentration
+  2. Entity replacement: countries, numbers, e-mail addresses, domains -> placeholders
+  3. TF-IDF  (two recipes: "char" = what the original notebook really did, "word" = operator-aware words)
+  4. K-Means: K=10/20/50 on raw text, K=20 on replaced text, elbow for K=2..59
+  5. Interpretation: top terms, theme labels, org-type x cluster, analyst archetypes, 2-D map
+
+    python scripts/cluster.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA, TruncatedSVD
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.manifold import TSNE
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score, silhouette_score
+
+warnings.filterwarnings("ignore")
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results"
+SEED = 1  # the original notebook used random_state=1
+REAL = json.loads((RES / "real_aggregates.json").read_text(encoding="utf-8"))
+sys_path = str(ROOT / "scripts")
+import sys
+
+sys.path.insert(0, sys_path)
+from generate_data import FAMILIES, COUNTRIES, GENERIC_TERMS, TOPICS  # noqa: E402
+
+# words that may appear in a cluster name: the generic vocabulary, never a made-up brand or handle
+PLAIN_WORDS = {w for phrase in GENERIC_TERMS + TOPICS + ["telegram", "paste", "agency", "department", "ministry", "group", "bank"] for w in re.split(r"[ _]", phrase.lower())}
+SHORT = {"wildcard": "wildcards", "credentials": "credential lookups", "site_keyword": "source-filtered keywords", "actor": "actor tracking", "tags": "tag browsing",
+         "domain": "domain lookups", "brand": "brand lookups", "person": "person lookups", "email_handle": "e-mail and handle lookups", "not_filter": "quoted phrases with exclusions",
+         "topical": "topical searches", "number": "number lookups", "hash_list": "hash lists", "ip_list": "IP lists", "entity_list": "pasted entity lists",
+         "date_range": "date-range searches", "boolean_mix": "boolean expressions", "market_or": "marketplace OR groups", "non_latin": "non-English searches"}
+
+T0 = time.time()
+
+
+def log(msg: str) -> None:
+    print(f"[{time.time() - T0:6.1f}s] {msg}", flush=True)
+
+
+# ------------------------------------------------------------------ entity replacement
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+DOMAIN = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com\.br|co\.uk|com|net|org|io|de|fr|in|ru|nl|es|example)\b(?:/[\w./-]*)?")
+COUNTRY = re.compile(r"\b(?:" + "|".join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r")\b", re.I)
+IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+NUMBER = re.compile(r"(?<![\w.])\d+(?![\w.])")
+
+
+def cover(text: str, counts: dict) -> str:
+    """The original notebook's replacements (country, number, e-mail, domain) plus IP addresses, which are new here."""
+    text, n = COUNTRY.subn("COUNTRY_NAME", text); counts["COUNTRY_NAME"] += n
+    text, n = IPV4.subn("IP_ADDRESS", text); counts["IP_ADDRESS"] += n  # not in the original notebook
+    text, n = NUMBER.subn("SOME_NUMBER", text); counts["SOME_NUMBER"] += n
+    text, n = EMAIL.subn("EMAIL_NAME", text); counts["EMAIL_NAME"] += n
+    text, n = DOMAIN.subn("DOMAIN_NAME", text); counts["DOMAIN_NAME"] += n
+    return text
+
+
+TOKEN = re.compile(r"[a-z]+:|\*|[^\W_]+(?:_[^\W_]+)*", re.U)
+
+
+def word_tokens(text: str) -> list[str]:
+    """Operator-aware words: `site:` stays one token, `*` is a token, short fragments are dropped."""
+    return [t for t in TOKEN.findall(text.lower()) if t == "*" or len(t) > 1]
+
+
+RARE_MIN_ANALYSTS = 5  # a token must be used by this many different analysts to count as shared vocabulary
+
+
+def shape(tok: str) -> str:
+    """A token used by fewer than RARE_MIN_ANALYSTS analysts is a private entity (a brand, a handle, a hash).
+    Keep what kind of thing it was, not which one."""
+    if re.fullmatch(r"[0-9a-f]{16,}", tok):
+        return "rare_hash"
+    if tok.isdigit():
+        return "rare_number"
+    if any(ord(ch) > 0x24F for ch in tok):
+        return "rare_nonlatin"
+    if any(ch.isdigit() for ch in tok):
+        return "rare_alnum"
+    return "rare_word"
+
+
+def ntok_bin(n: int) -> str:
+    return "ntok_" + next(b for b, hi in (("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5-6", 6), ("7-9", 9), ("10-19", 19), ("20+", 10 ** 9)) if n <= hi)
+
+
+class WordRecipe:
+    """Operator-aware words, rare entities collapsed to their shape, plus a query-length-in-tokens feature."""
+
+    def fit(self, texts, analysts):
+        users: dict[str, set] = {}
+        for t, a in zip(texts, analysts):
+            for tok in set(word_tokens(t)):
+                users.setdefault(tok, set()).add(a)
+        self.vocab_size = len(users)
+        self.common = {t for t, u in users.items() if len(u) >= RARE_MIN_ANALYSTS}
+        self.tfidf = TfidfVectorizer(tokenizer=self.tokens, lowercase=False, token_pattern=None, max_features=24000).fit(texts)
+        return self
+
+    def tokens(self, text: str) -> list[str]:
+        toks = word_tokens(text)
+        out = [t if (t in self.common or t == "*" or t.endswith(":")) else shape(t) for t in toks]
+        return out + [ntok_bin(len(toks))]
+
+    def transform(self, texts):
+        return self.tfidf.transform(texts)
+
+    def get_feature_names_out(self):
+        return self.tfidf.get_feature_names_out()
+
+
+def vec_word() -> WordRecipe:
+    return WordRecipe()
+
+
+def vec_char() -> TfidfVectorizer:
+    # The original notebook passed raw strings to TfidfVectorizer(tokenizer=lambda x: x), which iterates characters.
+    return TfidfVectorizer(analyzer="char", lowercase=False, max_features=24000)
+
+
+PRETTY = {"rare_word": "a one-off name", "rare_hash": "a hash", "rare_number": "a long number", "rare_alnum": "a one-off code", "rare_nonlatin": "a one-off non-Latin word",
+          "country_name": "COUNTRY_NAME", "ip_address": "IP_ADDRESS", "some_number": "SOME_NUMBER", "email_name": "EMAIL_NAME", "domain_name": "DOMAIN_NAME",
+          "*": "* (wildcard)", "and": "AND", "or": "OR", "not": "NOT"}
+
+
+def pretty(term: str) -> str:
+    if term.startswith("ntok_"):
+        n = term[5:]
+        return ("1 word" if n == "1" else f"{n.replace('-', '–')} words")
+    return PRETTY.get(term, term)
+
+
+def km(X, k: int, n_init: int = 3, max_iter: int = 300) -> KMeans:
+    return KMeans(n_clusters=k, n_init=n_init, max_iter=max_iter, random_state=SEED).fit(X)
+
+
+def gini(v) -> float:
+    x = np.sort(np.asarray(v, float))
+    n = len(x)
+    return float(2 * np.sum(np.arange(1, n + 1) * x) / (n * x.sum()) - (n + 1) / n)
+
+
+def lorenz(v, pts: int = 21):
+    s = np.sort(np.asarray(v, float))
+    c = np.concatenate([[0], np.cumsum(s) / s.sum()])
+    x = np.linspace(0, 1, len(c))
+    return [[round(float(a), 3), round(float(np.interp(a, x, c)), 4)] for a in np.linspace(0, 1, pts)]
+
+
+def purity(labels, groups) -> tuple[float, float]:
+    """Weighted and median share of a group's queries that fall into its single biggest cluster."""
+    ct = pd.crosstab(groups, labels)
+    top = ct.max(axis=1)
+    return float(top.sum() / ct.values.sum()), float((top / ct.sum(axis=1)).median())
+
+
+def main() -> None:
+    df = pd.read_csv(ROOT / "data" / "queries_synthetic.csv", keep_default_na=False)
+    N = len(df)
+    q = df.search_query
+    log(f"{N:,} queries, {df.org_id.nunique()} orgs, {df.analyst_id.nunique()} analysts")
+
+    # ---------------------------------------------------------- 1. EDA
+    df["q_length"] = q.str.len()
+    ops = {"site:": q.str.contains("site:", regex=False), "credentials:": q.str.contains("credentials:", regex=False),
+           "actor:": q.str.contains("actor:", regex=False), "tags:": q.str.contains("tags:", regex=False)}
+    free = ~(ops["site:"] | ops["credentials:"] | ops["actor:"] | ops["tags:"])
+    df["no_result"] = (df.response_size_b < 50).astype(int)
+    df["is_wildcard"] = (q.str.strip() == "*").astype(int)
+    bools = {"AND": q.str.contains(" AND "), "OR": q.str.contains(" OR "), "NOT": q.str.contains(" NOT "),
+             "quoted phrase": q.str.contains('"'), "wildcard *": q.str.contains("*", regex=False)}
+    operator_rows = [{"feature": k, "share_pct": round(100 * v.mean(), 2)} for k, v in ops.items()]
+    operator_rows.append({"feature": "free text (none of the four)", "share_pct": round(100 * free.mean(), 2)})
+    operator_rows += [{"feature": f"uses {k}", "share_pct": round(100 * v.mean(), 2)} for k, v in bools.items()]
+    pd.DataFrame(operator_rows).to_csv(RES / "eda_operators.csv", index=False)
+
+    edges = np.arange(1, 103, 2)  # 2-character bins up to 100, then a coarse tail
+    h, _ = np.histogram(df.q_length, bins=edges)
+    pd.DataFrame({"from_chars": edges[:-1], "to_chars": edges[1:] - 1, "queries": h}).to_csv(RES / "eda_length_hist.csv", index=False)
+    tail_edges = [101, 251, 501, 1001, 2003]
+    th, _ = np.histogram(df.q_length, bins=tail_edges)
+    pd.DataFrame({"from_chars": tail_edges[:-1], "to_chars": [e - 1 for e in tail_edges[1:]], "queries": th, "share_pct": (100 * th / N).round(2)}).to_csv(RES / "eda_length_tail.csv", index=False)
+    redges = np.array(REAL["response_nonempty_hist"]["edges_bytes"], float)
+    rh, _ = np.histogram(df.response_size_b[df.response_size_b >= 50], bins=redges)
+    pd.DataFrame({"from_bytes": redges[:-1], "to_bytes": redges[1:], "synthetic": rh, "original_log": REAL["response_nonempty_hist"]["counts"]}).to_csv(RES / "eda_response_hist.csv", index=False)
+
+    org_vol = df.groupby("org_id").size()
+    user_vol = df.groupby("analyst_id").size()
+    stats = {
+        "n_queries": N, "n_orgs": int(org_vol.size), "n_users": int(user_vol.size),
+        "length": {"p25": float(df.q_length.quantile(.25)), "median": float(df.q_length.median()), "p75": float(df.q_length.quantile(.75)),
+                   "mean": round(float(df.q_length.mean()), 2), "std": round(float(df.q_length.std()), 1), "max": int(df.q_length.max())},
+        "operator_share_pct": {"tags": round(100 * ops["tags:"].mean(), 1), "actor": round(100 * ops["actor:"].mean(), 1),
+                               "site": round(100 * ops["site:"].mean(), 1), "credentials": round(100 * ops["credentials:"].mean(), 1),
+                               "free_text": round(100 * free.mean(), 1)},
+        "empty_share": round(float(df.no_result.mean()), 4),
+        "corr_length_vs_response_size": round(float(np.corrcoef(df.q_length, df.response_size_b)[0, 1]), 3),
+        "org_top1_share": round(float(org_vol.max() / N), 4), "org_top10_share": round(float(org_vol.nlargest(10).sum() / N), 4),
+        "org_orgs_for_half": int(np.searchsorted(org_vol.sort_values(ascending=False).cumsum().values / N, .5)) + 1,
+        "org_gini": round(gini(org_vol), 3), "org_median_queries": float(org_vol.median()),
+        "user_top1_share": round(float(user_vol.max() / N), 4), "user_top10_share": round(float(user_vol.nlargest(10).sum() / N), 4),
+        "user_gini": round(gini(user_vol), 3), "users_with_5_or_fewer": int((user_vol <= 5).sum()),
+        "org_lorenz": lorenz(org_vol), "user_lorenz": lorenz(user_vol),
+    }
+
+    # ---------------------------------------------------------- 2. entity replacement
+    counts = {"COUNTRY_NAME": 0, "IP_ADDRESS": 0, "SOME_NUMBER": 0, "EMAIL_NAME": 0, "DOMAIN_NAME": 0}
+    df["covered"] = [cover(t, counts) for t in q]
+    has = {k: df.covered.str.contains(k, regex=False) for k in counts}
+    entity_rows = [{"placeholder": k, "replacements": v, "queries_touched": int(has[k].sum()), "share_of_queries_pct": round(100 * has[k].mean(), 2)} for k, v in counts.items()]
+    any_ent = np.logical_or.reduce(list(has.values()))
+    entity_rows.append({"placeholder": "any of the five", "replacements": sum(counts.values()), "queries_touched": int(any_ent.sum()), "share_of_queries_pct": round(100 * any_ent.mean(), 2)})
+    pd.DataFrame(entity_rows).to_csv(RES / "entity_replacement.csv", index=False)
+    log("entity replacement done")
+
+    # ---------------------------------------------------------- 3. features
+    vw_raw, vw_rep = vec_word().fit(q, df.analyst_id), vec_word().fit(df.covered, df.analyst_id)
+    Xw_raw = vw_raw.transform(q); Xw_rep = vw_rep.transform(df.covered)
+    vc_raw, vc_rep = vec_char().fit(q), vec_char().fit(df.covered)
+    Xc_raw, Xc_rep = vc_raw.transform(q), vc_rep.transform(df.covered)
+    log(f"features: word raw {Xw_raw.shape[1]:,}, word replaced {Xw_rep.shape[1]:,}, char raw {Xc_raw.shape[1]:,}, char replaced {Xc_rep.shape[1]:,}")
+    fam = df.generator_family.values
+
+    # ---------------------------------------------------------- 4. K-Means
+    fits = {}
+    for name, X, k in [("word_raw_k10", Xw_raw, 10), ("word_raw_k20", Xw_raw, 20), ("word_raw_k50", Xw_raw, 50), ("word_rep_k20", Xw_rep, 20),
+                       ("char_raw_k10", Xc_raw, 10), ("char_raw_k50", Xc_raw, 50), ("char_rep_k20", Xc_rep, 20)]:
+        fits[name] = km(X, k)
+        log(f"kmeans {name}: inertia {fits[name].inertia_:,.0f}")
+    lab = {k: v.labels_ for k, v in fits.items()}
+    rng = np.random.default_rng(SEED)
+    sil_idx = rng.choice(N, 6000, replace=False)
+
+    def sil(X, labels):
+        return float(silhouette_score(X[sil_idx], labels[sil_idx], metric="cosine"))
+
+    comp = []
+    for name, X, k in [("word_raw_k20", Xw_raw, 20), ("word_rep_k20", Xw_rep, 20), ("char_raw_k50", Xc_raw, 50), ("char_rep_k20", Xc_rep, 20), ("word_raw_k50", Xw_raw, 50)]:
+        L = lab[name]
+        wp_o, mp_o = purity(L, df.org_id.values)
+        wp_u, mp_u = purity(L, df.analyst_id.values)
+        comp.append({"run": name, "recipe": name.split("_")[0], "text": {"raw": "raw", "rep": "entities replaced"}[name.split("_")[1]], "k": k,
+                     "features": X.shape[1], "nmi_vs_generator_family": round(normalized_mutual_info_score(fam, L), 4),
+                     "ari_vs_generator_family": round(adjusted_rand_score(fam, L), 4), "silhouette_cosine": round(sil(X, L), 4),
+                     "org_purity_weighted": round(wp_o, 3), "org_purity_median": round(mp_o, 3),
+                     "analyst_purity_weighted": round(wp_u, 3), "analyst_purity_median": round(mp_u, 3),
+                     "inertia": round(float(fits[name].inertia_), 1)})
+    comp = pd.DataFrame(comp)
+    comp.to_csv(RES / "recipe_comparison.csv", index=False)
+    pair = {"ari_word_raw_vs_word_rep_k20": round(adjusted_rand_score(lab["word_raw_k20"], lab["word_rep_k20"]), 3),
+            "ari_char_rep_vs_word_rep_k20": round(adjusted_rand_score(lab["char_rep_k20"], lab["word_rep_k20"]), 3)}
+    log("comparison done " + json.dumps(pair))
+
+    # elbow K=2..59 (single init, as in the notebook's commented-out loop)
+    elbow = []
+    for k in range(2, 60):
+        elbow.append({"k": k, "word_replaced": round(float(KMeans(k, n_init=1, max_iter=100, random_state=SEED).fit(Xw_rep).inertia_), 2),
+                      "char_raw": round(float(KMeans(k, n_init=1, max_iter=100, random_state=SEED).fit(Xc_raw).inertia_), 2)})
+    pd.DataFrame(elbow).to_csv(RES / "elbow.csv", index=False)
+    log("elbow done")
+
+    # ---------------------------------------------------------- 5. main model = word recipe, entities replaced, K=20
+    L = lab["word_rep_k20"]
+    df["cluster"] = L
+    terms = np.array(vw_rep.get_feature_names_out())
+    glob = np.asarray(Xw_rep.mean(axis=0)).ravel()
+    rows, top_rows = [], []
+    for c in range(20):
+        m = L == c
+        cen = np.asarray(Xw_rep[m].mean(axis=0)).ravel()
+        lift = cen - glob
+        order = np.argsort(-lift)[:10]
+        order = order[lift[order] >= max(0.002, 0.08 * lift[order[0]])]  # only terms that really characterise the cluster
+        for rank, j in enumerate(order, 1):
+            top_rows.append({"cluster": c, "rank": rank, "term": terms[j], "display": pretty(terms[j]), "centroid_weight": round(float(cen[j]), 4), "lift_vs_all": round(float(lift[j]), 4)})
+        fam_share = pd.Series(fam[m]).value_counts(normalize=True)
+        sub = df[m]
+        sample = sub.drop_duplicates("search_query").sample(min(3, sub.search_query.nunique()), random_state=SEED).search_query.str.slice(0, 110).tolist()
+        rows.append({"cluster": c, "size": int(m.sum()), "share_pct": round(100 * m.mean(), 2), "dominant_family": fam_share.index[0],
+                     "dominant_family_share_pct": round(100 * fam_share.iloc[0], 1), "second_family": fam_share.index[1] if len(fam_share) > 1 else "",
+                     "second_family_share_pct": round(100 * fam_share.iloc[1], 1) if len(fam_share) > 1 else 0.0,
+                     "third_family": fam_share.index[2] if len(fam_share) > 2 else "", "third_family_share_pct": round(100 * fam_share.iloc[2], 1) if len(fam_share) > 2 else 0.0,
+                     "orgs": int(sub.org_id.nunique()), "analysts": int(sub.analyst_id.nunique()),
+                     "top_org_share_pct": round(100 * sub.org_id.value_counts(normalize=True).iloc[0], 1),
+                     "empty_pct": round(100 * sub.no_result.mean(), 1), "median_length": float(sub.q_length.median()),
+                     "top_terms": " · ".join(pretty(t) for t in terms[order[:8]]), "samples": " ¦ ".join(sample)})
+    cs = pd.DataFrame(rows)
+    # readable theme names: the family that dominates; repeated families get (a), (b), ...
+    base = cs.dominant_family.map(lambda f: FAMILIES[f][1])
+    seen: dict[str, int] = {}
+    names = []
+    for b_, f_ in zip(base, cs.dominant_family):
+        dup = (cs.dominant_family == f_).sum()
+        i = seen.get(f_, 0); seen[f_] = i + 1
+        names.append(b_ if dup == 1 else f"{b_} ({chr(97 + i)})")
+    cs["theme"] = names
+    # a cluster no single family reaches half of is a grab-bag: say so and name its two biggest ingredients
+    for c_i, row in cs.iterrows():
+        if row.dominant_family_share_pct < 50:
+            parts = [SHORT[row.dominant_family], SHORT[row.second_family]] + ([SHORT[row.third_family]] if row.third_family_share_pct >= 10 else [])
+            cs.at[c_i, "theme"] = "Mixed: " + " + ".join(parts)
+    names = list(cs.theme)
+    # repeated families get their two most characteristic plain words instead of (a), (b), ...
+    tt = pd.DataFrame(top_rows)
+    plain = lambda t: t in PLAIN_WORDS
+    lift_of = {(r.cluster, r.term): r.lift_vs_all for r in tt.itertuples()}
+    for c_i, row in cs.iterrows():
+        if row.dominant_family_share_pct >= 50 and (cs[cs.dominant_family_share_pct >= 50].dominant_family == row.dominant_family).sum() > 1:
+            words = [t for t in tt[tt.cluster == row.cluster].sort_values("rank").term if plain(t) and lift_of[(row.cluster, t)] >= 0.02][:2]
+            cs.at[c_i, "theme"] = f"{FAMILIES[row.dominant_family][1]} · {', '.join(words)}" if words else f"{FAMILIES[row.dominant_family][1]} · median {row.median_length:.0f} chars"
+    cs = cs.sort_values("size", ascending=False).reset_index(drop=True)
+    dup_seen: dict[str, int] = {}
+    for c_i, t_ in cs.theme.items():  # keep names unique
+        k_ = dup_seen.get(t_, 0); dup_seen[t_] = k_ + 1
+        if k_:
+            cs.at[c_i, "theme"] = f"{t_} ({chr(97 + k_)})"
+    cs["rank"] = np.arange(1, 21)
+    cs.to_csv(RES / "cluster_summary.csv", index=False)
+    pd.DataFrame(top_rows).to_csv(RES / "top_terms.csv", index=False)
+    theme_of = dict(zip(cs.cluster, cs.theme))
+    df["theme"] = df.cluster.map(theme_of)
+    log("cluster summary done")
+
+    # family x cluster confusion (how well did the unsupervised clusters recover the generator?)
+    pd.crosstab(df.generator_family, df.cluster).to_csv(RES / "family_by_cluster.csv")
+
+    # org type x cluster
+    ot = pd.crosstab(df.org_type, df.cluster, normalize="index").mul(100).round(2)
+    ot = ot[cs.cluster.tolist()]
+    ot.columns = [theme_of[c] for c in ot.columns]
+    ot.to_csv(RES / "orgtype_by_cluster.csv")
+    otn = df.groupby("org_type").agg(orgs=("org_id", "nunique"), analysts=("analyst_id", "nunique"), queries=("query_id", "count")).reset_index()
+    otn.to_csv(RES / "org_types.csv", index=False)
+
+    # ---------------------------------------------------------- analyst profiles + archetypes
+    prof = pd.crosstab(df.analyst_id, df.cluster, normalize="index")[cs.cluster.tolist()]
+    n_by = df.groupby("analyst_id").size()
+    keep = n_by[n_by >= 20].index
+    P = prof.loc[keep]
+    H = np.sqrt(P.values)  # Hellinger: distances between share vectors
+    ak = KMeans(8, n_init=10, random_state=SEED).fit(H)
+    short = {"wildcard": "Wildcard browser", "credentials": "Credential hunter", "site_keyword": "Source diver", "actor": "Actor tracker", "tags": "Tag browser",
+             "domain": "Domain sweeper", "brand": "Brand checker", "person": "People finder", "email_handle": "Handle chaser", "not_filter": "Careful excluder",
+             "topical": "Topic watcher", "number": "ID checker", "hash_list": "Indicator matcher", "ip_list": "Indicator matcher", "entity_list": "List pasting auditor",
+             "date_range": "Timeline builder", "boolean_mix": "Boolean tinkerer", "market_or": "Marketplace scout", "non_latin": "Multilingual scout"}
+    fam_of_theme = dict(zip(cs.theme, cs.dominant_family))
+    arche, used = {}, set()
+    cen = pd.DataFrame(ak.cluster_centers_ ** 2, columns=[theme_of[c] for c in prof.columns])
+    overall = P.mean().values
+    overall.setflags(write=False)
+    clean = [not t.startswith("Mixed") for t in cen.columns]
+    for a in range(8):
+        lift = (cen.loc[a].values / np.maximum(overall, 1e-9)) * clean * (cen.loc[a].values >= 0.06)
+        for j in np.argsort(-lift):
+            nm = short[fam_of_theme[cen.columns[j]]]
+            if nm not in used:
+                used.add(nm); arche[a] = nm; break
+    pr = P.copy(); pr.columns = [theme_of[c] for c in pr.columns]
+    xy = PCA(2, random_state=SEED).fit_transform(H)
+    org_of = df.drop_duplicates("analyst_id").set_index("analyst_id")
+    out = pd.DataFrame({"analyst_id": keep, "org_id": org_of.loc[keep, "org_id"].values, "org_type": org_of.loc[keep, "org_type"].values,
+                        "queries": n_by.loc[keep].values, "archetype": [arche[a] for a in ak.labels_], "x": xy[:, 0].round(4), "y": xy[:, 1].round(4)})
+    out["top_theme"] = pr.idxmax(axis=1).values
+    out["top_theme_share_pct"] = (100 * pr.max(axis=1)).round(1).values
+    out["second_theme"] = [row.sort_values(ascending=False).index[1] for _, row in pr.iterrows()]
+    out["second_theme_share_pct"] = [round(100 * row.sort_values(ascending=False).iloc[1], 1) for _, row in pr.iterrows()]
+    out["entropy_bits"] = (-(P.values * np.log2(np.where(P.values > 0, P.values, 1))).sum(axis=1)).round(3)
+    out.to_csv(RES / "analyst_profiles.csv", index=False)
+    arc = pd.DataFrame(cen); arc.insert(0, "archetype", [arche[a] for a in range(8)]); arc.insert(1, "analysts", np.bincount(ak.labels_, minlength=8))
+    arc.iloc[:, 2:] = (arc.iloc[:, 2:] * 100).round(2)
+    arc.to_csv(RES / "archetypes.csv", index=False)
+    stats["analyst_median_top_theme_share_pct"] = float(out.top_theme_share_pct.median())
+    stats["analysts_profiled"] = int(len(keep))
+
+    # org-level wildcard habit
+    ow = df.groupby("org_id").agg(queries=("query_id", "count"), wildcard_pct=("is_wildcard", lambda s: round(100 * s.mean(), 2)), empty_pct=("no_result", lambda s: round(100 * s.mean(), 2)),
+                                  org_type=("org_type", "first")).reset_index()
+    ow.to_csv(RES / "org_wildcard.csv", index=False)
+
+    # empty-result rate by theme is in cluster_summary; by generator family for the README
+    df.groupby("generator_family").agg(queries=("query_id", "count"), empty_pct=("no_result", lambda s: round(100 * s.mean(), 1)),
+                                       median_length=("q_length", "median")).reset_index().to_csv(RES / "family_stats.csv", index=False)
+
+    # ---------------------------------------------------------- 2-D map: SVD(50) -> t-SNE on distinct queries
+    uniq = df.drop_duplicates("search_query")
+    per = max(1, 7000 // 20)
+    samp = uniq.groupby("cluster", group_keys=False).apply(lambda g: g.sample(min(len(g), per), random_state=SEED))
+    svd = TruncatedSVD(50, random_state=SEED)
+    Z = svd.fit_transform(Xw_rep)
+    Z2 = TruncatedSVD(2, random_state=SEED).fit_transform(Xw_rep)
+    idx = samp.index.values
+    ts = TSNE(2, perplexity=40, init="pca", learning_rate="auto", random_state=SEED).fit_transform(Z[idx] / np.linalg.norm(Z[idx], axis=1, keepdims=True).clip(1e-9))
+    mp = pd.DataFrame({"query_id": df.loc[idx, "query_id"].values, "x": ts[:, 0].round(3), "y": ts[:, 1].round(3), "svd1": Z2[idx, 0].round(4), "svd2": Z2[idx, 1].round(4),
+                       "cluster": df.loc[idx, "cluster"].values, "theme": df.loc[idx, "theme"].values, "query": df.loc[idx, "search_query"].str.slice(0, 90).values})
+    mp.to_csv(RES / "map_sample.csv", index=False)
+    stats["svd50_explained_variance"] = round(float(svd.explained_variance_ratio_.sum()), 3)
+    log("map done")
+
+    # ---------------------------------------------------------- calibration check: original vs synthetic
+    sizes_char20 = np.sort(np.bincount(lab["char_rep_k20"], minlength=20))[::-1]
+    stats["char_rep_k20_cluster_sizes_sorted"] = [int(x) for x in sizes_char20]
+    stats["char_rep_k20_orgs_per_cluster_sorted_by_size"] = [int(df[lab["char_rep_k20"] == c].org_id.nunique()) for c in np.argsort(-np.bincount(lab["char_rep_k20"], minlength=20))]
+    stats["recipe_nmi"] = {r.run: r.nmi_vs_generator_family for r in comp.itertuples()}
+    stats["pairwise"] = pair
+    stats["features"] = {"word_raw": int(Xw_raw.shape[1]), "word_replaced": int(Xw_rep.shape[1]), "char_raw": int(Xc_raw.shape[1]), "char_replaced": int(Xc_rep.shape[1]),
+                         "distinct_tokens_raw": vw_raw.vocab_size, "distinct_tokens_replaced": vw_rep.vocab_size}
+    r20 = comp.set_index("run")
+    cal = [
+        ("queries", REAL["n_queries"], N, ""),
+        ("organisations", REAL["n_orgs"], stats["n_orgs"], ""),
+        ("analysts", REAL["n_users"], stats["n_users"], ""),
+        ("query length, 25th percentile (chars)", REAL["query_length_chars"]["p25"], stats["length"]["p25"], ""),
+        ("query length, median (chars)", REAL["query_length_chars"]["median"], stats["length"]["median"], ""),
+        ("query length, 75th percentile (chars)", REAL["query_length_chars"]["p75"], stats["length"]["p75"], ""),
+        ("query length, mean (chars)", REAL["query_length_chars"]["mean"], stats["length"]["mean"], "approximate: a heavy tail is hard to match"),
+        ("query length, std (chars)", REAL["query_length_chars"]["std"], stats["length"]["std"], ""),
+        ("query length, max (chars)", REAL["query_length_chars"]["max"], stats["length"]["max"], ""),
+        ("uses site: (%)", REAL["operator_share_pct"]["site"], stats["operator_share_pct"]["site"], ""),
+        ("uses credentials: (%)", REAL["operator_share_pct"]["credentials"], stats["operator_share_pct"]["credentials"], ""),
+        ("uses actor: (%)", REAL["operator_share_pct"]["actor"], stats["operator_share_pct"]["actor"], ""),
+        ("uses tags: (%)", REAL["operator_share_pct"]["tags"], stats["operator_share_pct"]["tags"], ""),
+        ("free text (%)", REAL["operator_share_pct"]["free_text"], stats["operator_share_pct"]["free_text"], ""),
+        ("empty-result share (response < 50 bytes)", round(100 * REAL["empty_share"], 1), round(100 * stats["empty_share"], 1), ""),
+        ("correlation, length vs response size", REAL["corr_length_vs_response_size"], stats["corr_length_vs_response_size"], ""),
+        ("busiest organisation, share of queries (%)", round(100 * REAL["org_top1_share"], 1), round(100 * stats["org_top1_share"], 1), ""),
+        ("top-10 organisations, share of queries (%)", round(100 * REAL["org_top10_share"], 1), round(100 * stats["org_top10_share"], 1), ""),
+        ("organisations that write half the queries", REAL["org_orgs_for_half"], stats["org_orgs_for_half"], ""),
+        ("organisation Gini", REAL["org_gini"], stats["org_gini"], ""),
+        ("analyst Gini", REAL["user_gini"], stats["user_gini"], ""),
+        ("top-10 analysts, share of queries (%)", round(100 * REAL["user_top10_share"], 1), round(100 * stats["user_top10_share"], 1), ""),
+        ("analysts with 5 or fewer queries", REAL["users_with_5_or_fewer"], stats["users_with_5_or_fewer"], ""),
+        ("char recipe, K=20, entities replaced: biggest cluster (%)", round(100 * REAL["kmeans20_cluster_sizes"][6] / REAL["n_queries"], 1), round(100 * sizes_char20[0] / N, 1), "check, not a target"),
+        ("char recipe, K=20: org purity (weighted)", REAL["org_cluster20_purity_weighted"], r20.loc["char_rep_k20", "org_purity_weighted"], "tuned by hand"),
+        ("char recipe, K=50: analyst purity (weighted)", REAL["user_cluster50_purity_weighted"], r20.loc["char_raw_k50", "analyst_purity_weighted"], "tuned by hand"),
+        ("char recipe, K=50: analyst purity (median)", REAL["user_cluster50_purity_median"], r20.loc["char_raw_k50", "analyst_purity_median"], "tuned by hand"),
+    ]
+    pd.DataFrame(cal, columns=["statistic", "original_log", "synthetic", "note"]).to_csv(RES / "calibration_check.csv", index=False)
+    (RES / "run_stats.json").write_text(json.dumps(stats, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # per-query assignments (no raw text duplicated)
+    df[["query_id", "cluster", "theme"]].assign(cluster_word_raw_k20=lab["word_raw_k20"], cluster_char_rep_k20=lab["char_rep_k20"],
+                                                cluster_word_raw_k50=lab["word_raw_k50"]).to_csv(RES / "assignments.csv", index=False)
+    log("done")
+
+
+if __name__ == "__main__":
+    main()

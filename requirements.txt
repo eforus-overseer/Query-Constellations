@@ -1,0 +1,7 @@
+numpy
+pandas
+scipy
+scikit-learn>=1.3
+plotly>=5.20
+kaleido>=1.0   # only for the README PNGs; the site does not need it
+pillow         # only for scripts/make_hero.py

@@ -1,0 +1,9 @@
+org_type,Mixed: non-English searches + brand lookups + topical searches,Single brand or term lookups,Credential lookups (credentials:domain),Bare domain / URL lookups · median 12 chars,Source-filtered keyword (site: AND term),Person lookups (First AND Last) · median 20 chars,"Wildcard browsing (“*”, “word*”)",Number and ID lookups · median 12 chars,Marketplace filter with OR keyword groups,Multi-word topical searches,Quoted phrase with exclusions,Email and handle lookups,Hand-built boolean expressions (AND / OR groups),Actor tracking (actor:handle) · telegram,Number and ID lookups · median 10 chars,Tag browsing (tags:topic),Bare domain / URL lookups · median 22 chars,Actor tracking (actor:handle) · median 22 chars,Actor tracking (actor:handle) · median 18 chars,Person lookups (First AND Last) · median 19 chars
+bank security operations centre,13.9,20.47,18.69,6.74,5.3,5.67,2.61,5.43,2.5,3.17,0.75,4.44,4.24,1.59,2.32,0.0,1.25,0.5,0.42,0.0
+critical-infrastructure operator,21.82,18.24,6.53,5.7,5.81,4.76,6.37,4.15,0.53,5.45,1.88,8.83,3.07,1.88,2.57,0.53,0.94,0.47,0.44,0.0
+enterprise third-party-risk team,16.91,16.89,7.47,8.31,6.68,4.7,5.98,5.55,10.58,2.12,2.38,2.43,3.69,1.81,0.94,0.8,1.45,0.74,0.56,0.01
+global consumer-brand protection team,16.82,21.59,7.5,10.76,6.21,7.99,5.14,2.77,1.48,3.93,1.18,1.83,2.94,3.09,0.86,0.28,1.8,1.76,2.02,0.02
+managed security provider serving many clients,20.93,20.63,7.19,4.95,6.8,6.52,3.61,3.38,2.84,4.02,2.69,3.14,1.58,2.78,1.2,3.99,0.87,1.5,1.36,0.02
+mid-size fintech fraud unit,14.83,12.1,17.58,5.27,5.15,3.39,5.38,4.01,12.2,2.85,1.78,3.1,5.87,2.4,1.67,0.14,0.74,0.68,0.85,0.0
+news and geopolitical monitoring desk,18.52,15.27,2.99,9.32,8.39,6.81,2.68,4.97,0.55,5.61,11.95,1.82,2.46,3.43,0.73,0.12,1.7,1.16,1.46,0.04
+public-sector incident response team,25.66,11.71,6.19,6.66,6.83,5.35,5.91,4.93,1.29,3.21,1.09,2.85,2.9,5.07,1.69,3.09,0.98,2.55,2.03,0.02
