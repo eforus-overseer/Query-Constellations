@@ -1,0 +1,261 @@
+org_id,queries,wildcard_pct,empty_pct,org_type
+org-001,4024,4.75,23.93,managed security provider serving many clients
+org-002,3619,3.54,25.48,news and geopolitical monitoring desk
+org-003,3240,1.23,28.43,news and geopolitical monitoring desk
+org-004,2493,1.56,28.88,enterprise third-party-risk team
+org-005,2336,11.17,24.96,enterprise third-party-risk team
+org-006,2110,6.21,27.49,critical-infrastructure operator
+org-007,1593,4.65,24.54,public-sector incident response team
+org-008,1494,2.61,37.48,bank security operations centre
+org-009,1444,0.14,35.73,managed security provider serving many clients
+org-010,1258,3.02,25.76,public-sector incident response team
+org-011,1225,0.49,26.2,bank security operations centre
+org-012,1216,0.0,32.24,managed security provider serving many clients
+org-013,1177,0.93,31.01,mid-size fintech fraud unit
+org-014,1036,3.86,27.51,bank security operations centre
+org-015,868,3.0,25.81,enterprise third-party-risk team
+org-016,832,3.25,27.52,global consumer-brand protection team
+org-017,829,6.51,22.92,public-sector incident response team
+org-018,793,4.92,31.02,mid-size fintech fraud unit
+org-019,679,15.76,23.71,global consumer-brand protection team
+org-020,671,1.19,23.25,news and geopolitical monitoring desk
+org-021,613,1.96,26.26,global consumer-brand protection team
+org-022,600,12.5,35.0,mid-size fintech fraud unit
+org-023,555,1.8,26.49,managed security provider serving many clients
+org-024,516,0.97,26.36,news and geopolitical monitoring desk
+org-025,466,3.0,27.47,enterprise third-party-risk team
+org-026,438,2.05,28.31,critical-infrastructure operator
+org-027,400,9.25,22.0,enterprise third-party-risk team
+org-028,395,8.35,26.84,managed security provider serving many clients
+org-029,384,9.64,27.86,enterprise third-party-risk team
+org-030,375,0.27,33.07,mid-size fintech fraud unit
+org-031,337,1.48,26.41,enterprise third-party-risk team
+org-032,331,2.72,28.7,enterprise third-party-risk team
+org-033,330,0.61,28.18,global consumer-brand protection team
+org-034,317,0.32,29.34,managed security provider serving many clients
+org-035,299,0.0,28.43,global consumer-brand protection team
+org-036,294,1.7,26.53,critical-infrastructure operator
+org-037,284,11.97,26.76,mid-size fintech fraud unit
+org-038,261,0.77,29.12,public-sector incident response team
+org-039,260,1.15,23.08,global consumer-brand protection team
+org-040,250,3.2,30.0,bank security operations centre
+org-041,247,0.81,25.51,bank security operations centre
+org-042,229,1.75,29.69,managed security provider serving many clients
+org-043,221,11.31,25.79,public-sector incident response team
+org-044,206,0.0,32.52,public-sector incident response team
+org-045,194,28.87,23.2,public-sector incident response team
+org-046,194,4.64,27.32,mid-size fintech fraud unit
+org-047,190,7.37,22.63,public-sector incident response team
+org-048,189,9.52,29.1,enterprise third-party-risk team
+org-049,187,6.95,37.97,global consumer-brand protection team
+org-050,178,0.56,33.71,global consumer-brand protection team
+org-051,166,6.02,19.28,mid-size fintech fraud unit
+org-052,163,23.31,19.63,managed security provider serving many clients
+org-053,163,4.91,35.58,managed security provider serving many clients
+org-054,159,2.52,16.35,news and geopolitical monitoring desk
+org-055,159,1.89,25.79,public-sector incident response team
+org-056,152,1.97,29.61,public-sector incident response team
+org-057,148,2.7,22.3,managed security provider serving many clients
+org-058,138,4.35,36.23,global consumer-brand protection team
+org-059,138,6.52,27.54,managed security provider serving many clients
+org-060,133,1.5,28.57,managed security provider serving many clients
+org-061,126,2.38,31.75,enterprise third-party-risk team
+org-062,123,0.0,20.33,news and geopolitical monitoring desk
+org-063,116,6.9,37.07,mid-size fintech fraud unit
+org-064,114,0.88,40.35,bank security operations centre
+org-065,113,0.88,27.43,bank security operations centre
+org-066,110,3.64,29.09,global consumer-brand protection team
+org-067,110,4.55,19.09,mid-size fintech fraud unit
+org-068,106,1.89,29.25,critical-infrastructure operator
+org-069,101,19.8,23.76,critical-infrastructure operator
+org-070,101,0.99,29.7,news and geopolitical monitoring desk
+org-071,100,0.0,32.0,global consumer-brand protection team
+org-072,100,8.0,42.0,global consumer-brand protection team
+org-073,97,1.03,28.87,news and geopolitical monitoring desk
+org-074,93,10.75,15.05,news and geopolitical monitoring desk
+org-075,91,1.1,30.77,enterprise third-party-risk team
+org-076,89,0.0,25.84,enterprise third-party-risk team
+org-077,88,1.14,20.45,news and geopolitical monitoring desk
+org-078,87,2.3,31.03,bank security operations centre
+org-079,86,1.16,32.56,critical-infrastructure operator
+org-080,84,1.19,38.1,critical-infrastructure operator
+org-081,83,6.02,27.71,enterprise third-party-risk team
+org-082,82,4.88,21.95,news and geopolitical monitoring desk
+org-083,78,7.69,28.21,bank security operations centre
+org-084,77,2.6,28.57,bank security operations centre
+org-085,77,0.0,38.96,mid-size fintech fraud unit
+org-086,77,2.6,33.77,managed security provider serving many clients
+org-087,76,3.95,25.0,mid-size fintech fraud unit
+org-088,76,2.63,25.0,news and geopolitical monitoring desk
+org-089,74,0.0,27.03,critical-infrastructure operator
+org-090,74,1.35,31.08,enterprise third-party-risk team
+org-091,72,0.0,29.17,managed security provider serving many clients
+org-092,68,1.47,47.06,public-sector incident response team
+org-093,67,0.0,35.82,global consumer-brand protection team
+org-094,66,4.55,28.79,public-sector incident response team
+org-095,66,30.3,18.18,critical-infrastructure operator
+org-096,63,0.0,30.16,managed security provider serving many clients
+org-097,63,4.76,26.98,managed security provider serving many clients
+org-098,63,1.59,26.98,bank security operations centre
+org-099,59,0.0,18.64,enterprise third-party-risk team
+org-100,58,1.72,32.76,bank security operations centre
+org-101,57,7.02,19.3,managed security provider serving many clients
+org-102,57,7.02,12.28,managed security provider serving many clients
+org-103,56,8.93,35.71,global consumer-brand protection team
+org-104,56,0.0,41.07,managed security provider serving many clients
+org-105,56,3.57,17.86,managed security provider serving many clients
+org-106,55,1.82,21.82,public-sector incident response team
+org-107,55,0.0,49.09,global consumer-brand protection team
+org-108,55,1.82,29.09,managed security provider serving many clients
+org-109,54,0.0,46.3,managed security provider serving many clients
+org-110,52,3.85,7.69,global consumer-brand protection team
+org-111,51,3.92,23.53,bank security operations centre
+org-112,51,11.76,29.41,mid-size fintech fraud unit
+org-113,50,8.0,26.0,mid-size fintech fraud unit
+org-114,49,16.33,22.45,public-sector incident response team
+org-115,49,2.04,26.53,public-sector incident response team
+org-116,49,2.04,14.29,enterprise third-party-risk team
+org-117,49,16.33,26.53,mid-size fintech fraud unit
+org-118,47,4.26,29.79,mid-size fintech fraud unit
+org-119,46,2.17,23.91,managed security provider serving many clients
+org-120,46,6.52,30.43,mid-size fintech fraud unit
+org-121,45,0.0,33.33,global consumer-brand protection team
+org-122,45,15.56,15.56,enterprise third-party-risk team
+org-123,43,6.98,25.58,managed security provider serving many clients
+org-124,42,0.0,23.81,critical-infrastructure operator
+org-125,42,2.38,35.71,managed security provider serving many clients
+org-126,41,0.0,29.27,mid-size fintech fraud unit
+org-127,40,0.0,22.5,managed security provider serving many clients
+org-128,40,2.5,17.5,news and geopolitical monitoring desk
+org-129,39,2.56,23.08,bank security operations centre
+org-130,38,7.89,18.42,global consumer-brand protection team
+org-131,38,0.0,18.42,managed security provider serving many clients
+org-132,38,0.0,39.47,mid-size fintech fraud unit
+org-133,38,2.63,31.58,public-sector incident response team
+org-134,38,0.0,36.84,mid-size fintech fraud unit
+org-135,37,35.14,18.92,public-sector incident response team
+org-136,36,16.67,19.44,news and geopolitical monitoring desk
+org-137,36,2.78,27.78,bank security operations centre
+org-138,36,0.0,25.0,public-sector incident response team
+org-139,36,2.78,44.44,global consumer-brand protection team
+org-140,35,2.86,17.14,mid-size fintech fraud unit
+org-141,34,0.0,23.53,bank security operations centre
+org-142,33,3.03,30.3,news and geopolitical monitoring desk
+org-143,33,0.0,27.27,managed security provider serving many clients
+org-144,33,3.03,24.24,global consumer-brand protection team
+org-145,33,0.0,9.09,enterprise third-party-risk team
+org-146,32,0.0,31.25,global consumer-brand protection team
+org-147,32,3.12,37.5,mid-size fintech fraud unit
+org-148,32,18.75,25.0,mid-size fintech fraud unit
+org-149,31,0.0,22.58,managed security provider serving many clients
+org-150,31,0.0,29.03,global consumer-brand protection team
+org-151,31,0.0,25.81,enterprise third-party-risk team
+org-152,30,3.33,36.67,news and geopolitical monitoring desk
+org-153,30,0.0,26.67,mid-size fintech fraud unit
+org-154,29,0.0,31.03,public-sector incident response team
+org-155,29,0.0,31.03,mid-size fintech fraud unit
+org-156,28,0.0,14.29,mid-size fintech fraud unit
+org-157,28,3.57,21.43,global consumer-brand protection team
+org-158,28,3.57,39.29,global consumer-brand protection team
+org-159,27,0.0,29.63,public-sector incident response team
+org-160,27,0.0,25.93,mid-size fintech fraud unit
+org-161,27,7.41,18.52,news and geopolitical monitoring desk
+org-162,27,11.11,25.93,managed security provider serving many clients
+org-163,27,7.41,14.81,news and geopolitical monitoring desk
+org-164,27,3.7,44.44,mid-size fintech fraud unit
+org-165,26,11.54,19.23,news and geopolitical monitoring desk
+org-166,26,3.85,26.92,critical-infrastructure operator
+org-167,26,11.54,34.62,mid-size fintech fraud unit
+org-168,25,8.0,16.0,global consumer-brand protection team
+org-169,25,0.0,28.0,public-sector incident response team
+org-170,25,4.0,20.0,public-sector incident response team
+org-171,24,0.0,29.17,public-sector incident response team
+org-172,24,8.33,25.0,managed security provider serving many clients
+org-173,24,16.67,12.5,mid-size fintech fraud unit
+org-174,24,4.17,45.83,global consumer-brand protection team
+org-175,23,0.0,52.17,mid-size fintech fraud unit
+org-176,23,21.74,17.39,global consumer-brand protection team
+org-177,23,0.0,43.48,critical-infrastructure operator
+org-178,23,0.0,43.48,global consumer-brand protection team
+org-179,23,4.35,21.74,global consumer-brand protection team
+org-180,23,0.0,34.78,public-sector incident response team
+org-181,22,9.09,22.73,critical-infrastructure operator
+org-182,22,9.09,18.18,news and geopolitical monitoring desk
+org-183,22,0.0,22.73,managed security provider serving many clients
+org-184,22,0.0,18.18,bank security operations centre
+org-185,21,4.76,28.57,managed security provider serving many clients
+org-186,21,0.0,28.57,public-sector incident response team
+org-187,21,0.0,19.05,global consumer-brand protection team
+org-188,21,4.76,23.81,mid-size fintech fraud unit
+org-189,21,9.52,9.52,news and geopolitical monitoring desk
+org-190,21,9.52,38.1,public-sector incident response team
+org-191,21,14.29,9.52,critical-infrastructure operator
+org-192,21,4.76,23.81,public-sector incident response team
+org-193,20,0.0,30.0,public-sector incident response team
+org-194,20,5.0,35.0,public-sector incident response team
+org-195,20,0.0,20.0,bank security operations centre
+org-196,20,10.0,25.0,global consumer-brand protection team
+org-197,20,0.0,20.0,mid-size fintech fraud unit
+org-198,19,0.0,47.37,global consumer-brand protection team
+org-199,19,10.53,10.53,enterprise third-party-risk team
+org-200,19,10.53,31.58,enterprise third-party-risk team
+org-201,19,0.0,21.05,critical-infrastructure operator
+org-202,19,47.37,15.79,critical-infrastructure operator
+org-203,19,0.0,42.11,bank security operations centre
+org-204,19,5.26,26.32,bank security operations centre
+org-205,18,5.56,27.78,critical-infrastructure operator
+org-206,18,33.33,11.11,bank security operations centre
+org-207,18,5.56,22.22,enterprise third-party-risk team
+org-208,18,0.0,44.44,bank security operations centre
+org-209,18,11.11,44.44,global consumer-brand protection team
+org-210,18,16.67,27.78,managed security provider serving many clients
+org-211,17,5.88,29.41,public-sector incident response team
+org-212,17,5.88,17.65,critical-infrastructure operator
+org-213,17,5.88,41.18,news and geopolitical monitoring desk
+org-214,17,5.88,29.41,global consumer-brand protection team
+org-215,17,29.41,23.53,critical-infrastructure operator
+org-216,17,5.88,11.76,bank security operations centre
+org-217,17,0.0,23.53,mid-size fintech fraud unit
+org-218,17,0.0,35.29,mid-size fintech fraud unit
+org-219,16,0.0,31.25,mid-size fintech fraud unit
+org-220,16,0.0,12.5,bank security operations centre
+org-221,16,0.0,37.5,critical-infrastructure operator
+org-222,16,0.0,25.0,managed security provider serving many clients
+org-223,16,0.0,31.25,global consumer-brand protection team
+org-224,16,0.0,25.0,global consumer-brand protection team
+org-225,16,31.25,0.0,global consumer-brand protection team
+org-226,16,18.75,18.75,enterprise third-party-risk team
+org-227,16,6.25,25.0,news and geopolitical monitoring desk
+org-228,15,0.0,40.0,enterprise third-party-risk team
+org-229,15,13.33,20.0,mid-size fintech fraud unit
+org-230,15,13.33,20.0,managed security provider serving many clients
+org-231,15,0.0,33.33,bank security operations centre
+org-232,15,0.0,26.67,managed security provider serving many clients
+org-233,15,6.67,13.33,bank security operations centre
+org-234,15,0.0,13.33,managed security provider serving many clients
+org-235,15,0.0,60.0,enterprise third-party-risk team
+org-236,14,0.0,28.57,managed security provider serving many clients
+org-237,14,35.71,21.43,global consumer-brand protection team
+org-238,14,0.0,50.0,bank security operations centre
+org-239,14,14.29,14.29,public-sector incident response team
+org-240,14,0.0,21.43,mid-size fintech fraud unit
+org-241,14,14.29,28.57,global consumer-brand protection team
+org-242,13,0.0,46.15,public-sector incident response team
+org-243,13,23.08,30.77,mid-size fintech fraud unit
+org-244,13,7.69,46.15,mid-size fintech fraud unit
+org-245,13,0.0,38.46,global consumer-brand protection team
+org-246,13,0.0,23.08,managed security provider serving many clients
+org-247,13,0.0,7.69,mid-size fintech fraud unit
+org-248,13,7.69,30.77,managed security provider serving many clients
+org-249,13,7.69,30.77,global consumer-brand protection team
+org-250,13,0.0,38.46,enterprise third-party-risk team
+org-251,13,0.0,46.15,public-sector incident response team
+org-252,13,30.77,15.38,critical-infrastructure operator
+org-253,13,0.0,69.23,public-sector incident response team
+org-254,13,0.0,30.77,news and geopolitical monitoring desk
+org-255,13,0.0,15.38,mid-size fintech fraud unit
+org-256,12,8.33,8.33,public-sector incident response team
+org-257,12,16.67,0.0,global consumer-brand protection team
+org-258,12,8.33,25.0,mid-size fintech fraud unit
+org-259,12,0.0,50.0,bank security operations centre
+org-260,11,9.09,45.45,mid-size fintech fraud unit

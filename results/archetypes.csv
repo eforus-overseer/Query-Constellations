@@ -1,0 +1,9 @@
+archetype,analysts,Mixed: non-English searches + brand lookups + topical searches,Single brand or term lookups,Credential lookups (credentials:domain),Bare domain / URL lookups · median 12 chars,Source-filtered keyword (site: AND term),Person lookups (First AND Last) · median 20 chars,"Wildcard browsing (“*”, “word*”)",Number and ID lookups · median 12 chars,Marketplace filter with OR keyword groups,Multi-word topical searches,Quoted phrase with exclusions,Email and handle lookups,Hand-built boolean expressions (AND / OR groups),Actor tracking (actor:handle) · telegram,Number and ID lookups · median 10 chars,Tag browsing (tags:topic),Bare domain / URL lookups · median 22 chars,Actor tracking (actor:handle) · median 22 chars,Actor tracking (actor:handle) · median 18 chars,Person lookups (First AND Last) · median 19 chars
+ID checker,30,14.45,9.18,1.69,0.62,3.22,3.33,6.44,26.35,0.35,1.36,1.05,0.09,0.69,0.41,0.92,0.04,0.01,0.03,0.03,0.0
+Domain sweeper,34,15.58,8.63,1.65,27.8,3.96,2.69,1.91,0.5,0.53,0.82,0.73,0.14,1.11,2.42,0.08,0.03,3.88,1.04,0.6,0.0
+Actor tracker,42,18.42,10.33,1.31,1.22,15.47,8.75,1.62,2.18,0.29,1.52,0.64,0.12,0.19,7.06,0.2,0.03,0.04,1.61,1.57,0.0
+Boolean tinkerer,28,18.14,7.01,0.95,2.98,4.74,5.01,2.81,1.0,0.2,2.7,0.32,0.05,24.05,0.73,0.12,0.5,0.39,0.01,0.15,0.0
+Credential hunter,32,9.81,5.31,45.51,0.59,2.26,2.68,1.92,2.01,0.61,1.9,0.69,0.38,0.88,0.56,0.17,0.08,0.11,0.09,0.02,0.0
+Marketplace scout,38,12.04,12.95,2.64,1.15,3.19,1.97,2.08,1.96,27.38,0.66,0.46,0.92,1.8,1.02,0.27,0.01,0.18,0.37,0.23,0.0
+Brand checker,67,23.44,34.45,1.58,2.06,4.4,3.74,2.1,0.86,0.33,2.16,0.67,0.08,0.45,0.9,0.17,0.05,0.2,0.17,0.06,0.0
+Handle chaser,41,17.05,9.19,6.25,1.98,3.8,4.01,4.71,3.71,0.43,3.15,0.34,13.3,0.91,1.6,3.06,0.16,0.18,0.14,0.09,0.0

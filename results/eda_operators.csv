@@ -1,0 +1,11 @@
+feature,share_pct
+site:,14.43
+credentials:,8.49
+actor:,5.15
+tags:,1.34
+free text (none of the four),72.56
+uses AND,22.51
+uses OR,7.23
+uses NOT,3.44
+uses quoted phrase,28.49
+uses wildcard *,5.45
