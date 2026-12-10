@@ -6,7 +6,7 @@
 
 A search box with no guide rails. 581 analysts at 260 organisations typed about fifty thousand searches into a B2B threat-intelligence platform: a bare `*`, pasted lists of a hundred company names, strings of file hashes, credential look-ups one domain at a time, queries in four scripts. Nobody had read them all. This project groups them with K-means and asks what the groups say about the people typing, and about where the search box fails them: more than one search in four came back empty.
 
-**Interactive version, every chart in Plotly: https://eforus-overseer.github.io/clustering_user_queries/**
+**Interactive version, every chart in Plotly: https://eforus-overseer.github.io/Query-Constellations/**
 
 > **This repository contains no real data.** The original query log is private, so everything here runs on a **synthetic log**: invented queries, invented organisations (`org-001`) and invented analysts (`analyst-001`), produced by [`scripts/generate_data.py`](scripts/generate_data.py) from generic templates and calibrated to *aggregate* statistics measured on the original (counts, quantiles, shares; no names, no query text). The numbers measured on the real log are in [`results/real_aggregates.json`](results/real_aggregates.json) and are labelled “original” wherever they appear. Any resemblance of a synthetic string to a real brand, handle or person is accidental.
 
@@ -32,13 +32,14 @@ On the synthetic log the same pipeline is rebuilt end to end, and extended:
 - an **IP_ADDRESS** placeholder next to the original four,
 - **theme labels** for every cluster, **organisation-type × cluster** and **analyst “search personality”** views, a 2-D **map** with the query on hover,
 - a **before / after** comparison of entity replacement, scored against the hidden query families that only a synthetic log has,
+- a **hierarchical clustering** comparison (average linkage, cosine distance) against K-means at the same K, with a truncated dendrogram,
 - a **calibration table** that sets synthetic against the original on every statistic.
 
-[![Original vs synthetic concentration](assets/charts/lorenz.png)](https://eforus-overseer.github.io/clustering_user_queries/#lorenz)
+[![Original vs synthetic concentration](assets/charts/lorenz.png)](https://eforus-overseer.github.io/Query-Constellations/#lorenz)
 
-[![Map of query clusters](assets/charts/map.png)](https://eforus-overseer.github.io/clustering_user_queries/#map)
+[![Map of query clusters](assets/charts/map.png)](https://eforus-overseer.github.io/Query-Constellations/#map)
 
-[![Cluster sizes](assets/charts/sizes.png)](https://eforus-overseer.github.io/clustering_user_queries/#sizes)
+[![Cluster sizes](assets/charts/sizes.png)](https://eforus-overseer.github.io/Query-Constellations/#sizes)
 
 Highlights of the synthetic run (a demonstration of the method, not a finding about real users):
 
@@ -50,6 +51,35 @@ Highlights of the synthetic run (a demonstration of the method, not a finding ab
 | characters (original recipe) | entities replaced | 20 | 0.70 | 0.40 |
 
 Full table: [`results/recipe_comparison.csv`](results/recipe_comparison.csv). One random seed; read the gaps as a direction.
+
+## Hierarchical clustering, compared with K-means
+
+Agglomerative clustering, average linkage, cosine distance, on the same TF-IDF recipes, cut at the same K. A pairwise matrix on all 51,901 rows is about 10 GB, so the tree is fit on a stratified sample of 10,000 searches (every hidden family kept in proportion, seed 1). K-means was fit on the full log; both methods are scored on those 10,000 rows. Silhouette is cosine on 6,000 of them, same seed. Purity is the share of the sample whose cluster's majority family is the right one.
+
+| Recipe | Text | K | Method | NMI | ARI | Purity | Silhouette | ARI vs K-means | Largest cluster |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| words | raw | 20 | K-means | 0.691 | 0.446 | 0.640 | 0.313 |  | 22.1% |
+| words | raw | 20 | agglomerative | 0.365 | 0.107 | 0.356 | 0.068 | 0.045 | 68.5% |
+| words | entities replaced | 20 | K-means | 0.767 | 0.544 | 0.740 | 0.475 |  | 18.7% |
+| words | entities replaced | 20 | agglomerative | 0.406 | 0.127 | 0.367 | 0.106 | 0.087 | 66.8% |
+| characters | raw | 50 | K-means | 0.698 | 0.359 | 0.842 | 0.231 |  | 6.0% |
+| characters | raw | 50 | agglomerative | 0.420 | 0.028 | 0.418 | 0.155 | 0.081 | 56.9% |
+| characters | entities replaced | 20 | K-means | 0.701 | 0.456 | 0.698 | 0.397 |  | 12.5% |
+| characters | entities replaced | 20 | agglomerative | 0.481 | 0.172 | 0.399 | 0.285 | 0.202 | 43.2% |
+| words | raw | 50 | K-means | 0.719 | 0.467 | 0.761 | 0.397 |  | 16.0% |
+| words | raw | 50 | agglomerative | 0.489 | 0.171 | 0.448 | 0.115 | 0.118 | 58.7% |
+
+**K-means recovers the hidden families better on every run.** On the headline recipe (words, entities replaced, K=20) it reaches NMI 0.767, ARI 0.544, purity 0.740 and silhouette 0.475. Agglomerative clustering reaches NMI 0.406, ARI 0.127, purity 0.367 and silhouette 0.106. The two partitions agree at ARI 0.087. The same K-means model scores NMI 0.768 on the full log, within 0.001 of its score on the sample.
+
+The gap is the shape of the cut. At K=20 the largest agglomerative cluster holds 66.8% of the sample and the median cluster holds 6 searches; 12 of the 20 hold fewer than 20. Average linkage peels small branches off one bulk, and the families inside that bulk stay mixed. The largest K-means cluster on the same rows holds 18.7%. Cutting at K=50 peels off more small branches and lifts agglomerative NMI (0.489 on raw words, 0.420 on raw characters). It stays behind K-means, and the largest cluster is still more than half the sample. The closest the tree comes is the character recipe with entities replaced at K=20 (NMI 0.481 against 0.701, agreement with K-means ARI 0.202). None of the four trees had a linkage inversion. The merges that define the headline cut all sit between cosine distance 0.94 and 1.00.
+
+K-means is what the map and the theme names use, and it runs on every row. The tree shows the merge order. A distance matrix for the whole log does not fit in memory. Ward linkage on a reduced dense vector would push cuts through the bulk and even the sizes; it would also impose a more equal partition than the families have. Both scores would be lower on real queries.
+
+[![K-means against agglomerative clustering](assets/charts/hierarchical.png)](https://eforus-overseer.github.io/Query-Constellations/#hierarchical)
+
+[![Truncated dendrogram](assets/charts/dendrogram.png)](https://eforus-overseer.github.io/Query-Constellations/#dendrogram)
+
+Full numbers: [`results/hierarchical_comparison.csv`](results/hierarchical_comparison.csv) and [`results/hierarchical_comparison.json`](results/hierarchical_comparison.json). Cluster sizes: [`results/hierarchical_sizes.csv`](results/hierarchical_sizes.csv).
 
 ## How the synthetic log is made
 
@@ -70,6 +100,7 @@ Full table: [`results/recipe_comparison.csv`](results/recipe_comparison.csv). On
 3. **K-means** (`random_state=1`): K=10, 20, 50 on raw text, K=20 on replaced text, elbow for K=2..59.
 4. **Interpretation**: top terms per cluster (cluster mean minus overall mean), a theme name from the dominant hidden family, organisation-type × cluster shares, and a second K-means on each analyst's cluster profile (Hellinger distance) to find “search personalities”.
 5. **Map**: TruncatedSVD(50), then t-SNE on a stratified sample of distinct queries.
+6. **Hierarchical comparison**: agglomerative clustering with average linkage and cosine distance, on the same TF-IDF matrices, cut at the same K (20, and 50 where K-means has a run). The pairwise matrix for all 51,901 rows is about 10 GB, so the tree is fit on a stratified sample of 10,000 searches (seed 1). K-means stays fit on the full log; both methods are scored on that sample.
 
 ## Limits, said plainly
 
@@ -86,7 +117,7 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
 python scripts/generate_data.py   # data/queries_synthetic.csv       (about 3 s)
-python scripts/cluster.py         # results/*.csv, run_stats.json     (about 1 min on 8 cores)
+python scripts/cluster.py         # results/*.csv, run_stats.json     (about 1 min, plus about 2 min for the hierarchical sample)
 python scripts/build_site.py      # docs/index.html + assets/charts   (about 15 s)
 python scripts/make_hero.py       # optional: re-pixelize the header image
 ```
@@ -97,7 +128,7 @@ python scripts/make_hero.py       # optional: re-pixelize the header image
 
 ```
 scripts/generate_data.py   synthetic log, calibrated to results/real_aggregates.json
-scripts/cluster.py         EDA, entity replacement, TF-IDF, K-means, labels, personalities, map
+scripts/cluster.py         EDA, entity replacement, TF-IDF, K-means, hierarchical comparison, labels, personalities, map
 scripts/build_site.py      Plotly charts, docs/index.html, README PNGs
 scripts/make_hero.py       pixelized header image
 data/queries_synthetic.csv the synthetic log (51,901 rows, hidden family kept for validation only)
