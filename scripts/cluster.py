@@ -8,12 +8,15 @@ Pipeline (mirrors the original research notebook, minus the notebook-only parts)
   3. TF-IDF  (two recipes: "char" = what the original notebook really did, "word" = operator-aware words)
   4. K-Means: K=10/20/50 on raw text, K=20 on replaced text, elbow for K=2..59
   5. Interpretation: top terms, theme labels, org-type x cluster, analyst archetypes, 2-D map
+  6. Hierarchical comparison: average linkage, cosine distance, same TF-IDF recipes,
+     cut at the same K. Fit on a stratified sample (a full distance matrix does not fit).
 
     python scripts/cluster.py
 """
 
 from __future__ import annotations
 
+import gc
 import json
 import re
 import time
@@ -22,6 +25,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
+from scipy.spatial.distance import pdist, squareform
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -168,6 +173,278 @@ def purity(labels, groups) -> tuple[float, float]:
     ct = pd.crosstab(groups, labels)
     top = ct.max(axis=1)
     return float(top.sum() / ct.values.sum()), float((top / ct.sum(axis=1)).median())
+
+
+# Agglomerative comparison. Average linkage + cosine uses the same L2-normalised TF-IDF as K-means.
+# Ward on a Euclidean reduction would pull cluster sizes toward equality; the hidden families do not
+# have equal size (brand lookups are about a fifth of the log, hash lists about one percent).
+# A pairwise matrix on all 51,901 rows is about 10 GB, so the tree is fit on a stratified sample.
+HIER_SAMPLE_N = 10000
+HIER_SIL_N = 6000
+HIER_DENDRO_P = 30  # last p merges drawn; the K=20 cut sits inside that picture
+HIER_RUNS = (
+    # run name, matrix key, K, recipe, text
+    ("word_raw_k20", "word_raw", 20, "word", "raw"),
+    ("word_rep_k20", "word_rep", 20, "word", "entities replaced"),
+    ("char_raw_k50", "char_raw", 50, "char", "raw"),
+    ("char_rep_k20", "char_rep", 20, "char", "entities replaced"),
+    ("word_raw_k50", "word_raw", 50, "word", "raw"),
+)
+
+
+def stratified_indices(labels: np.ndarray, n: int, seed: int) -> np.ndarray:
+    """Largest-remainder sample that keeps each label's share. Seeded, then shuffled."""
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(labels)
+    classes, counts = np.unique(labels, return_counts=True)
+    counts = counts.astype(int)
+    if n > int(counts.sum()):
+        raise ValueError(f"sample {n} is larger than the log ({int(counts.sum())})")
+    raw = counts / counts.sum() * n
+    take = np.floor(raw).astype(int)
+    remainder = int(n - take.sum())
+    # stable: tied fractional parts go to the earlier class, in sorted-label order
+    order = np.argsort(-(raw - take), kind="stable")
+    for j in order:
+        if remainder <= 0:
+            break
+        if take[j] >= counts[j]:
+            continue
+        take[j] += 1
+        remainder -= 1
+    if remainder != 0 or int(take.sum()) != n:
+        raise RuntimeError(f"stratified sample summed to {int(take.sum())}, wanted {n}")
+    parts = []
+    for c, k in zip(classes, take):
+        pool = np.flatnonzero(labels == c)
+        parts.append(rng.choice(pool, size=int(k), replace=False))
+    out = np.concatenate(parts)
+    rng.shuffle(out)
+    return out
+
+
+def family_purity(y_true, y_pred) -> float:
+    """Share of rows whose cluster's majority hidden family is their own family."""
+    ct = pd.crosstab(np.asarray(y_pred), np.asarray(y_true))
+    return float(ct.max(axis=1).sum() / ct.values.sum())
+
+
+def _size_stats(labels: np.ndarray) -> dict:
+    sizes = np.bincount(np.asarray(labels, dtype=int))
+    sizes = sizes[sizes > 0]
+    return {
+        "size_min": int(sizes.min()),
+        "size_median": round(float(np.median(sizes)), 1),
+        "size_max": int(sizes.max()),
+        "largest_share": round(float(sizes.max() / sizes.sum()), 4),
+        "n_clusters": int(sizes.size),
+    }
+
+
+def _cosine_condensed(X) -> np.ndarray:
+    """Condensed cosine distances. ``pdist`` never builds the square matrix.
+
+    A row the vectoriser left at zero (no tokens) has an undefined cosine. Those rows
+    get a private axis so they match each other and sit at distance 1 from the rest.
+    """
+    dense = X.toarray() if hasattr(X, "toarray") else np.asarray(X, dtype=np.float64)
+    dense = np.ascontiguousarray(dense, dtype=np.float64)
+    zero = np.linalg.norm(dense, axis=1) == 0
+    if zero.any():
+        extra = np.zeros((dense.shape[0], 1), dtype=np.float64)
+        extra[zero, 0] = 1.0
+        dense = np.hstack([dense, extra])
+    return np.clip(pdist(dense, metric="cosine"), 0.0, 2.0)
+
+
+def _cosine_average_linkage(X) -> np.ndarray:
+    """Average-linkage tree on cosine distance."""
+    condensed = _cosine_condensed(X)
+    Z = linkage(condensed, method="average")
+    del condensed
+    if not np.isfinite(Z).all():
+        raise RuntimeError("linkage produced a non-finite distance")
+    return Z
+
+
+def _leaf_count(raw: str) -> int:
+    if raw.startswith("(") and raw.endswith(")"):
+        return int(raw[1:-1])
+    return 1  # a singleton observation, labelled with its row index
+
+
+def _dendrogram_payload(Z: np.ndarray, n: int, k: int) -> dict:
+    """Truncated dendrogram geometry (no matplotlib). The cut height is the merge that drops below K clusters."""
+    if not (1 < k < n):
+        raise ValueError(f"K={k} is outside 2..{n - 1}")
+    cut = float(Z[n - k, 2])
+    rec = dendrogram(Z, truncate_mode="lastp", p=HIER_DENDRO_P, no_plot=True, color_threshold=cut)
+    leaves = []
+    total = 0
+    for i, raw in enumerate(rec["ivl"]):
+        count = _leaf_count(str(raw))
+        total += count
+        leaves.append({"x": float(5 + 10 * i), "text": f"{count:,}", "count": count})
+    if total != n:
+        raise RuntimeError(f"dendrogram leaf counts sum to {total}, sample is {n}")
+    flat_x = {round(float(x), 5) for seg in rec["icoord"] for x in seg}
+    if any(round(leaf["x"], 5) not in flat_x for leaf in leaves):
+        raise RuntimeError("dendrogram leaf positions do not match the segment coordinates")
+    segments = []
+    for xs, ys in zip(rec["icoord"], rec["dcoord"]):
+        height = float(max(ys))
+        segments.append({
+            "x": [round(float(v), 4) for v in xs],
+            "y": [round(float(v), 6) for v in ys],
+            "band": "above" if height >= cut - 1e-9 else "below",
+        })
+    return {
+        "run": "word_rep_k20",
+        "recipe": "word",
+        "text": "entities replaced",
+        "linkage": "average",
+        "distance": "cosine",
+        "truncate_mode": "lastp",
+        "p": HIER_DENDRO_P,
+        "n_sample": n,
+        "seed": SEED,
+        "cut_k": k,
+        "cut_distance": round(cut, 6),
+        "n_leaves": len(leaves),
+        "segments": segments,
+        "leaves": leaves,
+    }
+
+
+def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: pd.DataFrame) -> dict:
+    """Fit agglomerative clustering on one stratified sample and write results/hierarchical_*."""
+    fam = df.generator_family.to_numpy()
+    idx = stratified_indices(fam, HIER_SAMPLE_N, SEED)
+    fam_s = fam[idx]
+    sil_pos = np.random.default_rng(SEED).choice(HIER_SAMPLE_N, size=HIER_SIL_N, replace=False)
+    published_nmi = dict(zip(full_metrics["run"], full_metrics["nmi_vs_generator_family"]))
+    sample_counts = {str(k): int(v) for k, v in zip(*np.unique(fam_s, return_counts=True))}
+    log(f"hierarchical sample {HIER_SAMPLE_N:,} of {len(df):,} (seed {SEED}), stratified over {len(sample_counts)} families")
+
+    by_matrix: dict[str, list] = {}
+    for spec in HIER_RUNS:
+        by_matrix.setdefault(spec[1], []).append(spec)
+
+    scored: dict[str, dict] = {}
+    size_rows: list[dict] = []
+    label_frame = {
+        "query_id": df.iloc[idx]["query_id"].to_numpy(),
+        "generator_family": fam_s,
+    }
+    inversions: dict[str, int] = {}
+    dendro = None
+
+    for key, specs in by_matrix.items():
+        t1 = time.time()
+        Xs = matrices[key][idx]
+        Z = _cosine_average_linkage(Xs)
+        inv = int(np.sum(np.diff(Z[:, 2]) < -1e-8))
+        inversions[key] = inv
+        log(f"linkage {key}: {time.time() - t1:.1f}s, shape {Xs.shape[1]:,} features, inversions {inv}")
+        # One cosine matrix for every silhouette on this recipe (both methods, every K).
+        sil_D = squareform(_cosine_condensed(Xs[sil_pos]), checks=False)
+        for run, _key, k, recipe, text in specs:
+            ag = fcluster(Z, t=k, criterion="maxclust").astype(int)
+            found = int(len(np.unique(ag)))
+            if found != k:
+                raise RuntimeError(f"{run}: average linkage returned {found} clusters, requested {k}")
+            km = np.asarray(lab[run])[idx]
+            sil_km = float(silhouette_score(sil_D, km[sil_pos], metric="precomputed"))
+            sil_ag = float(silhouette_score(sil_D, ag[sil_pos], metric="precomputed"))
+            ari_m = float(adjusted_rand_score(km, ag))
+            nmi_m = float(normalized_mutual_info_score(km, ag))
+            rows_m = {}
+            for method, labels, sil in (("kmeans", km, sil_km), ("agglomerative", ag, sil_ag)):
+                st = _size_stats(labels)
+                rows_m[method] = {
+                    "run": run, "recipe": recipe, "text": text, "k": k, "method": method,
+                    "n_sample": HIER_SAMPLE_N, "sample_seed": SEED, "features": int(Xs.shape[1]),
+                    "nmi_vs_generator_family": round(float(normalized_mutual_info_score(fam_s, labels)), 4),
+                    "ari_vs_generator_family": round(float(adjusted_rand_score(fam_s, labels)), 4),
+                    "purity_vs_generator_family": round(family_purity(fam_s, labels), 4),
+                    "silhouette_cosine": round(sil, 4),
+                    "silhouette_n": HIER_SIL_N, "silhouette_seed": SEED,
+                    "ari_vs_kmeans": None if method == "kmeans" else round(ari_m, 4),
+                    "nmi_vs_kmeans": None if method == "kmeans" else round(nmi_m, 4),
+                    **st,
+                    "published_kmeans_full_log_nmi": round(float(published_nmi[run]), 4),
+                }
+                sizes = np.bincount(np.asarray(labels, dtype=int))
+                sizes = np.sort(sizes[sizes > 0])[::-1]
+                for rank, sz in enumerate(sizes, start=1):
+                    size_rows.append({
+                        "run": run, "method": method, "rank": rank,
+                        "size": int(sz), "share": round(float(sz / HIER_SAMPLE_N), 4),
+                    })
+            scored[run] = rows_m
+            label_frame[f"{run}_kmeans"] = km.astype(int)
+            label_frame[f"{run}_agglomerative"] = ag.astype(int)
+            log(f"  {run}: kmeans NMI {rows_m['kmeans']['nmi_vs_generator_family']:.4f}  "
+                f"agglomerative NMI {rows_m['agglomerative']['nmi_vs_generator_family']:.4f}  "
+                f"ARI between them {ari_m:.4f}")
+        if key == "word_rep":
+            dendro = _dendrogram_payload(Z, HIER_SAMPLE_N, 20)
+        del Xs, Z, sil_D
+        gc.collect()
+
+    if dendro is None:
+        raise RuntimeError("missing the word-recipe dendrogram")
+
+    order_rows = []
+    for run, _key, _k, _recipe, _text in HIER_RUNS:
+        order_rows.append(scored[run]["kmeans"])
+        order_rows.append(scored[run]["agglomerative"])
+    comp_df = pd.DataFrame(order_rows)
+    comp_df.to_csv(RES / "hierarchical_comparison.csv", index=False)
+    pd.DataFrame(size_rows).to_csv(RES / "hierarchical_sizes.csv", index=False)
+    pd.DataFrame(label_frame).to_csv(RES / "hierarchical_sample_labels.csv", index=False)
+    (RES / "hierarchical_dendrogram.json").write_text(json.dumps(dendro, indent=1), encoding="utf-8")
+
+    meta = {
+        "method": "agglomerative",
+        "linkage": "average",
+        "distance": "cosine",
+        "features": "The same TF-IDF matrix as the matching K-means run (word or character recipe, raw text or entities replaced). TfidfVectorizer L2-normalises rows, so cosine distance matches the geometry K-means sees.",
+        "why_not_the_full_log": "Average linkage needs a pairwise distance matrix. On 51,901 rows that matrix is about 10.8 GB, so the tree is fit on a stratified sample. K-means was fit on every row; its scores here are restricted to the same sample.",
+        "why_average_linkage": "Ward linkage pulls clusters toward equal size. The generator's families are far from equal, so average linkage is the comparison that does not impose that shape.",
+        "purity_definition": "Share of sample rows whose cluster's most common hidden family is that row's family.",
+        "silhouette_definition": "Mean silhouette with cosine distance. Computed on a subset of the clustering sample because the full pairwise silhouette is large; both methods use the same subset.",
+        "sample": {
+            "n": HIER_SAMPLE_N,
+            "population": int(len(df)),
+            "seed": SEED,
+            "stratified_by": "generator_family",
+            "family_counts": sample_counts,
+        },
+        "silhouette": {"metric": "cosine", "n": HIER_SIL_N, "seed": SEED, "drawn_from": "the clustering sample"},
+        "dendrogram": {
+            "run": "word_rep_k20",
+            "truncate_mode": "lastp",
+            "p": HIER_DENDRO_P,
+            "cut_k": 20,
+            "cut_distance": dendro["cut_distance"],
+            "n_leaves": dendro["n_leaves"],
+        },
+        "linkage_inversions": inversions,
+        "runs": order_rows,
+    }
+    (RES / "hierarchical_comparison.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    log("hierarchical comparison written")
+    return {
+        "sample_n": HIER_SAMPLE_N,
+        "sample_seed": SEED,
+        "linkage": "average",
+        "distance": "cosine",
+        "headline_run": "word_rep_k20",
+        "headline_kmeans_nmi": scored["word_rep_k20"]["kmeans"]["nmi_vs_generator_family"],
+        "headline_agglomerative_nmi": scored["word_rep_k20"]["agglomerative"]["nmi_vs_generator_family"],
+        "headline_ari_between": scored["word_rep_k20"]["agglomerative"]["ari_vs_kmeans"],
+    }
 
 
 def main() -> None:
@@ -451,6 +728,19 @@ def main() -> None:
         ("char recipe, K=50: analyst purity (median)", REAL["user_cluster50_purity_median"], r20.loc["char_raw_k50", "analyst_purity_median"], "tuned by hand"),
     ]
     pd.DataFrame(cal, columns=["statistic", "original_log", "synthetic", "note"]).to_csv(RES / "calibration_check.csv", index=False)
+    hier = run_hierarchical(
+        df,
+        {"word_raw": Xw_raw, "word_rep": Xw_rep, "char_raw": Xc_raw, "char_rep": Xc_rep},
+        lab,
+        comp,
+    )
+    stats["hierarchical_sample_n"] = hier["sample_n"]
+    stats["hierarchical_sample_seed"] = hier["sample_seed"]
+    stats["hierarchical_linkage"] = hier["linkage"]
+    stats["hierarchical_distance"] = hier["distance"]
+    stats["hierarchical_headline_kmeans_nmi"] = hier["headline_kmeans_nmi"]
+    stats["hierarchical_headline_agglomerative_nmi"] = hier["headline_agglomerative_nmi"]
+    stats["hierarchical_headline_ari_between"] = hier["headline_ari_between"]
     (RES / "run_stats.json").write_text(json.dumps(stats, indent=1, ensure_ascii=False), encoding="utf-8")
 
     # per-query assignments (no raw text duplicated)

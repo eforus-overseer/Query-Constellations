@@ -1,0 +1,11 @@
+run,recipe,text,k,method,n_sample,sample_seed,features,nmi_vs_generator_family,ari_vs_generator_family,purity_vs_generator_family,silhouette_cosine,silhouette_n,silhouette_seed,ari_vs_kmeans,nmi_vs_kmeans,size_min,size_median,size_max,largest_share,n_clusters,published_kmeans_full_log_nmi
+word_raw_k20,word,raw,20,kmeans,10000,1,2539,0.6912,0.4462,0.6403,0.3133,6000,1,,,4,267.0,2205,0.2205,20,0.6906
+word_raw_k20,word,raw,20,agglomerative,10000,1,2539,0.3649,0.1067,0.3563,0.0682,6000,1,0.0447,0.2994,2,53.5,6850,0.685,20,0.6906
+word_rep_k20,word,entities replaced,20,kmeans,10000,1,1808,0.7671,0.5444,0.74,0.4746,6000,1,,,1,365.0,1871,0.1871,20,0.7677
+word_rep_k20,word,entities replaced,20,agglomerative,10000,1,1808,0.4065,0.1266,0.3667,0.1056,6000,1,0.0873,0.3564,2,6.0,6685,0.6685,20,0.7677
+char_raw_k50,char,raw,50,kmeans,10000,1,127,0.6983,0.359,0.8417,0.2305,6000,1,,,21,170.0,598,0.0598,50,0.6981
+char_raw_k50,char,raw,50,agglomerative,10000,1,127,0.4197,0.0278,0.4178,0.1547,6000,1,0.0807,0.5387,4,63.5,5689,0.5689,50,0.6981
+char_rep_k20,char,entities replaced,20,kmeans,10000,1,124,0.7009,0.4563,0.6977,0.3974,6000,1,,,111,469.5,1247,0.1247,20,0.7031
+char_rep_k20,char,entities replaced,20,agglomerative,10000,1,124,0.4815,0.172,0.3989,0.2849,6000,1,0.2024,0.5442,7,56.5,4318,0.4318,20,0.7031
+word_raw_k50,word,raw,50,kmeans,10000,1,2539,0.7187,0.4666,0.7611,0.3972,6000,1,,,20,113.5,1604,0.1604,50,0.7179
+word_raw_k50,word,raw,50,agglomerative,10000,1,2539,0.4892,0.1714,0.4475,0.1153,6000,1,0.1179,0.4968,1,11.0,5865,0.5865,50,0.7179

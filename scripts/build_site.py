@@ -328,6 +328,268 @@ def chart_sizes_compare():
     return style(fig, "Same recipe, similar shape", "K=20 with the original character-level recipe, entities replaced. The profile was not tuned for, so it is a check.")
 
 
+def _hier():
+    meta = json.loads((RES / "hierarchical_comparison.json").read_text(encoding="utf-8"))
+    tab = pd.read_csv(RES / "hierarchical_comparison.csv")
+    return meta, tab
+
+
+def chart_hierarchical():
+    meta, tab = _hier()
+    n = meta["sample"]["n"]
+    order = ["word_raw_k20", "word_rep_k20", "char_raw_k50", "char_rep_k20", "word_raw_k50"]
+    labels = {
+        "word_raw_k20": "Words<br>raw<br>K=20",
+        "word_rep_k20": "Words<br>replaced<br>K=20",
+        "char_raw_k50": "Characters<br>raw<br>K=50",
+        "char_rep_k20": "Characters<br>replaced<br>K=20",
+        "word_raw_k50": "Words<br>raw<br>K=50",
+    }
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.1)
+    for col, metric, axis in ((1, "nmi_vs_generator_family", "NMI"), (2, "ari_vs_generator_family", "ARI")):
+        for method, color, name in (("kmeans", C[0], "K-means"), ("agglomerative", HOT, "Agglomerative")):
+            sub = tab[tab.method == method].set_index("run").loc[order]
+            fig.add_trace(go.Bar(
+                x=[labels[k] for k in order], y=sub[metric], name=name, marker_color=color,
+                text=[f"{v:.2f}" for v in sub[metric]], textposition="outside", cliponaxis=False,
+                legendgroup=method, showlegend=(col == 1),
+                hovertemplate="%{x}<br>%{y:.3f}<extra>" + name + "</extra>",
+            ), 1, col)
+        fig.update_yaxes(range=[0, 1.15], title=axis, row=1, col=col)
+    fig.update_xaxes(tickfont=dict(size=11))
+    fig.update_layout(barmode="group", height=520, bargap=0.25)
+    return style(fig, "Same recipes, two ways of grouping",
+                 f"Agreement with the hidden families, on the same {n:,} searches. K-means was fit on the full log; the tree was fit on this sample.", top=120)
+
+
+def chart_hierarchical_sizes():
+    meta, _tab = _hier()
+    n = meta["sample"]["n"]
+    sz = pd.read_csv(RES / "hierarchical_sizes.csv")
+    d = sz[sz.run == "word_rep_k20"]
+    km_top = float(d[(d.method == "kmeans") & (d["rank"] == 1)]["share"].iloc[0])
+    ag_top = float(d[(d.method == "agglomerative") & (d["rank"] == 1)]["share"].iloc[0])
+    if ag_top > km_top + 0.03:
+        title = "Average linkage keeps a larger biggest cluster"
+    elif km_top > ag_top + 0.03:
+        title = "K-means keeps a larger biggest cluster"
+    else:
+        title = "The two methods split this sample into similar sizes"
+    fig = go.Figure()
+    for method, color, name in (("kmeans", C[0], "K-means"), ("agglomerative", HOT, "Agglomerative")):
+        s = d[d.method == method].sort_values("rank")
+        fig.add_trace(go.Bar(
+            x=s["rank"], y=s["share"] * 100, name=name, marker_color=color,
+            customdata=s["size"],
+            hovertemplate="rank %{x}<br>%{customdata:,} searches · %{y:.1f}% of the sample<extra>" + name + "</extra>",
+        ))
+    fig.update_layout(barmode="group", bargap=0.2)
+    fig.update_xaxes(title="cluster, biggest to smallest", dtick=1)
+    fig.update_yaxes(title=f"% of the {n:,}-search sample", rangemode="tozero")
+    return style(fig, title,
+                 f"Word recipe, entities replaced, K=20. Largest cluster: K-means {100 * km_top:.1f}%, agglomerative {100 * ag_top:.1f}% of the sample.")
+
+
+def chart_dendrogram():
+    D = json.loads((RES / "hierarchical_dendrogram.json").read_text(encoding="utf-8"))
+    fig = go.Figure()
+    for band, color, name in (("below", C[0], "below the K=20 cut"), ("above", INK, "above the K=20 cut")):
+        xs, ys = [], []
+        for seg in D["segments"]:
+            if seg["band"] != band:
+                continue
+            xs.extend(seg["x"] + [None])
+            ys.extend(seg["y"] + [None])
+        if xs:
+            fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=color, width=1.6), name=name, hoverinfo="skip"))
+    fig.add_hline(y=D["cut_distance"], line=dict(color=HOT, width=1.5, dash="dash"))
+    leaves = D["leaves"]
+    xs = [leaf["x"] for leaf in leaves]
+    heights = [max(seg["y"]) for seg in D["segments"]]
+    lo, hi = min(heights), max(heights)
+    pad = max(0.008, (hi - lo) * 0.25)
+    fig.add_annotation(x=1, xref="paper", y=D["cut_distance"], text="K=20 cut", showarrow=False, xanchor="right",
+                       font=dict(color=HOT, size=12), yshift=12)
+    fig.update_xaxes(range=[min(xs) - 12, max(xs) + 12], tickmode="array", tickvals=xs, ticktext=[leaf["text"] for leaf in leaves],
+                     tickangle=90, showgrid=False, zeroline=False, tickfont=dict(size=10), title="searches under each branch")
+    # The stems are drawn down to 0, but every merge in this truncated tree sits near cosine distance 1.
+    # Start the axis at the merges so the topology is readable, and say so in the subtitle.
+    fig.update_yaxes(title="cosine distance", range=[lo - pad, hi + pad], zeroline=False)
+    fig = style(fig, "How the groups merge, above and just below K=20",
+                f"Word recipe, entities replaced. Last {D['p']} merges of {D['n_sample']:,} searches (seed {D['seed']}). "
+                f"Every merge drawn here sits between cosine distance {lo:.2f} and {hi:.2f}.",
+                top=130)
+    fig.update_layout(height=680, margin=dict(b=120))
+    fig.update_yaxes(range=[lo - pad, hi + pad])
+    return fig
+
+
+def _english_and(items: list[str]) -> str:
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def hierarchical_table() -> str:
+    _meta, tab = _hier()
+    recipe = {"word": "words", "char": "characters"}
+    method = {"kmeans": "K-means", "agglomerative": "agglomerative"}
+    rows = []
+    for r in tab.itertuples(index=False):
+        vs = "" if pd.isna(r.ari_vs_kmeans) else f"{r.ari_vs_kmeans:.3f}"
+        rows.append(
+            "<tr>"
+            f"<td>{recipe[r.recipe]}</td>"
+            f"<td>{html.escape(str(r.text))}</td>"
+            f"<td>{int(r.k)}</td>"
+            f"<td>{method[r.method]}</td>"
+            f"<td>{r.nmi_vs_generator_family:.3f}</td>"
+            f"<td>{r.ari_vs_generator_family:.3f}</td>"
+            f"<td>{r.purity_vs_generator_family:.3f}</td>"
+            f"<td>{r.silhouette_cosine:.3f}</td>"
+            f"<td>{vs}</td>"
+            f"<td>{100 * r.largest_share:.1f}%</td>"
+            "</tr>"
+        )
+    head = ("<table class='hier'><thead><tr>"
+            "<th>recipe</th><th>text</th><th>K</th><th>method</th>"
+            "<th>NMI</th><th>ARI</th><th>purity</th><th>silhouette</th>"
+            "<th>ARI vs K-means</th><th>largest cluster</th>"
+            "</tr></thead><tbody>")
+    return head + "".join(rows) + "</tbody></table>"
+
+
+def hierarchical_prose() -> tuple[str, str, str]:
+    """Intro, table caption, and the findings paragraph. Every number is read from results/."""
+    meta, tab = _hier()
+    n = int(meta["sample"]["n"])
+    pop = int(meta["sample"]["population"])
+    seed = int(meta["sample"]["seed"])
+    sil_n = int(meta["silhouette"]["n"])
+    intro = (
+        f"K-means is one cut of the data. Agglomerative clustering with <b>average linkage</b> and "
+        f"<b>cosine distance</b> uses the same TF-IDF recipes and is cut at the same K, so the two can be scored against each other "
+        f"and against the generator's hidden families. A tree on all {pop:,} rows would need a distance matrix of about 10 GB, "
+        f"so this tree is fit on a stratified sample of {n:,} searches (every hidden family kept in proportion, seed {seed}). "
+        f"K-means was fit on the full log; every number in the table is computed on those same {n:,} rows. "
+        f"Silhouette uses cosine distance on {sil_n:,} of them."
+    )
+    caption = (
+        f"Purity is the share of the {n:,} whose cluster's majority family is the right one. "
+        f"Silhouette is cosine, on {sil_n:,} of the {n:,} (seed {seed}). "
+        f"K-means rows leave “ARI vs K-means” blank. The last column is that method's biggest cluster, as a share of the sample."
+    )
+    m = tab[tab.run == "word_rep_k20"]
+    km = m[m.method == "kmeans"].iloc[0]
+    ag = m[m.method == "agglomerative"].iloc[0]
+
+    def side(row) -> str:
+        return (f"NMI {row.nmi_vs_generator_family:.3f}, ARI {row.ari_vs_generator_family:.3f}, "
+                f"purity {row.purity_vs_generator_family:.3f}, silhouette {row.silhouette_cosine:.3f}")
+
+    nmi_gap = float(ag.nmi_vs_generator_family - km.nmi_vs_generator_family)
+    ari_gap = float(ag.ari_vs_generator_family - km.ari_vs_generator_family)
+    if abs(nmi_gap) < 0.01 and abs(ari_gap) < 0.01:
+        lead = (
+            f"On the headline recipe (words, entities replaced, K=20) the two methods land within 0.01 of each other. "
+            f"Agglomerative clustering: {side(ag)}. K-means: {side(km)}."
+        )
+    else:
+        if nmi_gap > 0:
+            leader, trailer, L, T = "Agglomerative clustering", "K-means", ag, km
+        else:
+            leader, trailer, L, T = "K-means", "Agglomerative clustering", km, ag
+        if abs(ari_gap) >= 0.01 and ((nmi_gap > 0) != (ari_gap > 0)):
+            ari_leader = "agglomerative clustering" if ari_gap > 0 else "K-means"
+            extra = f" ARI, which punishes a family split across clusters, instead favours {ari_leader}."
+        elif abs(ari_gap) < 0.01:
+            extra = " ARI calls them level, within 0.01."
+        else:
+            extra = ""
+        lead = (
+            f"On the headline recipe (words, entities replaced, K=20), <b>{leader}</b> recovers the hidden families better by NMI. "
+            f"{leader}: {side(L)}. {trailer}: {side(T)}.{extra}"
+        )
+
+    wins_ag = wins_km = ties = 0
+    for run in tab["run"].drop_duplicates():
+        g = tab[tab.run == run]
+        a = float(g.loc[g.method == "agglomerative", "nmi_vs_generator_family"].iloc[0])
+        k = float(g.loc[g.method == "kmeans", "nmi_vs_generator_family"].iloc[0])
+        if abs(a - k) < 0.01:
+            ties += 1
+        elif a > k:
+            wins_ag += 1
+        else:
+            wins_km += 1
+    bits = []
+    n_runs = int(tab["run"].nunique())
+    if wins_km == n_runs and not wins_ag and not ties:
+        tally = f"K-means leads on all {n_runs} runs by at least 0.01 NMI."
+    elif wins_ag == n_runs and not wins_km and not ties:
+        tally = f"Agglomerative clustering leads on all {n_runs} runs by at least 0.01 NMI."
+    else:
+        bits = []
+        if wins_ag:
+            bits.append(f"agglomerative clustering leads on {wins_ag}")
+        if wins_km:
+            bits.append(f"K-means leads on {wins_km}")
+        if ties:
+            bits.append(f"{ties} {'is' if ties == 1 else 'are'} within 0.01")
+        tally = "Across the five runs, counting a lead of at least 0.01 NMI as a win, " + _english_and(bits) + "."
+
+    agree = (
+        f"On the headline run the two partitions agree at ARI {float(ag.ari_vs_kmeans):.3f} "
+        f"and NMI {float(ag.nmi_vs_kmeans):.3f}."
+    )
+    sizes = (
+        f"The largest agglomerative cluster holds {100 * float(ag.largest_share):.1f}% of the sample; "
+        f"the largest K-means cluster holds {100 * float(km.largest_share):.1f}%."
+    )
+    sz = pd.read_csv(RES / "hierarchical_sizes.csv")
+    ag_sizes = sz[(sz.run == "word_rep_k20") & (sz.method == "agglomerative")]
+    tiny = int((ag_sizes["size"] < 20).sum())
+    if float(ag.largest_share) >= 0.5:
+        sizes += (
+            f" The median agglomerative cluster holds {float(ag.size_median):.0f} searches, "
+            f"and {tiny} of the {int(ag.k)} hold fewer than 20. "
+            f"Average linkage is peeling small branches off one bulk, so the families inside that bulk stay mixed."
+        )
+    inv = {k: int(v) for k, v in meta["linkage_inversions"].items()}
+    inv_word = inv.get("word_rep", 0)
+    inv_total = sum(inv.values())
+    if inv_total == 0:
+        inv_sentence = "None of the four trees had a linkage inversion."
+    else:
+        inv_sentence = (
+            f"Average linkage can merge two groups at a distance below one of their children. "
+            f"The word recipe with entities replaced did that {inv_word} {'time' if inv_word == 1 else 'times'}; "
+            f"the four trees together did it {inv_total} {'time' if inv_total == 1 else 'times'}."
+        )
+    full = float(km.published_kmeans_full_log_nmi)
+    sample_nmi = float(km.nmi_vs_generator_family)
+    full_sentence = (
+        f"Scored on this sample, the published K-means model has headline NMI {sample_nmi:.3f}; "
+        f"on the full log the same model scores {full:.3f}."
+    )
+    if float(ag.largest_share) >= 0.5:
+        shape = "Staying on the original TF-IDF with average linkage is what produces this outlier-shaped cut. "
+    else:
+        shape = "The comparison stays on the original TF-IDF, so the gap is the clustering rule. "
+    trade = (
+        "K-means scales to every search and is the model behind the map and the theme names. "
+        "The tree shows the merge order, and a distance matrix for all 51,901 rows does not fit in memory. "
+        + shape +
+        "Ward linkage on a reduced dense vector would push the cuts through the bulk and even the sizes; "
+        "it would also impose a more equal partition than the families have. "
+        "Both scores sit on synthetic templates. Real queries, with typos and mixed languages, would score lower."
+    )
+    finding = " ".join([lead, tally, agree, sizes, inv_sentence, full_sentence, trade])
+    return intro, caption, finding
+
+
 def calibration_table() -> str:
     rows = []
     for r in cal.itertuples():
@@ -348,7 +610,8 @@ def stat_cards() -> str:
 
 def write_page(sections) -> None:
     S = {a: f'<section id="{a}"><div class="chart">{h}</div><p class="cap">{c}</p></section>' for a, _, h, c in sections}
-    best = comp.set_index("run")
+    h_intro, h_caption, h_finding = hierarchical_prose()
+    h_table = hierarchical_table()
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Query Constellations: what do analysts type into a threat-intelligence search box?</title>
@@ -381,6 +644,12 @@ def write_page(sections) -> None:
   footer {{ max-width:920px; margin:0 auto; padding:10px 20px 50px; color:var(--secondary); font-size:0.9rem; }}
   a {{ color:#2a78d6; }}
   ul {{ padding-left:1.2rem; }}
+  .wide {{ overflow-x:auto; margin-top:14px; }}
+  table.hier {{ font-size:0.82rem; }}
+  table.hier th, table.hier td {{ white-space:nowrap; }}
+  table.hier td:nth-child(n+3), table.hier th:nth-child(n+3) {{ text-align:right; font-variant-numeric:tabular-nums; }}
+  table.hier td:nth-child(1), table.hier td:nth-child(2), table.hier td:nth-child(4),
+  table.hier th:nth-child(1), table.hier th:nth-child(2), table.hier th:nth-child(4) {{ text-align:left; }}
 </style></head>
 <body>
 <img class="hero" src="hero.png" alt="">
@@ -421,6 +690,15 @@ def write_page(sections) -> None:
 {S['recipes']}
 <p>Because the generator knows each query's true family, these scores are a genuine test, on synthetic data: raw text keeps top-level domains and one-off codes that can pull a family apart. The gaps are modest (a few hundredths of NMI, one random seed), so read them as a direction, not a verdict. On the original log there is no ground truth, so the same comparison would have to rest on reading clusters.</p>
 
+<h2 id="hierarchical-method">A second method: hierarchical clustering</h2>
+<p>{h_intro}</p>
+<div class="wide">{h_table}</div>
+<p class="cap">{h_caption}</p>
+{S['hierarchical']}
+{S['hierarchical-sizes']}
+{S['dendrogram']}
+<p>{h_finding}</p>
+
 <h2>How faithful is the synthetic log?</h2>
 <p>The generator was calibrated to the statistics in the first block of this table (up to the top-10 analyst share, where it is a little flatter). The last block compares what the same clustering recipe does on the original and on the synthetic log: the habit strength of organisations and analysts was tuned by hand until the purity rows were of the same order, and the cluster-size row is an unadjusted check.</p>
 {calibration_table()}
@@ -434,7 +712,7 @@ def write_page(sections) -> None:
 <li><b>Not reproduced:</b> the original notebook also looked at sessions (re-runs, small edits, filters). On the original log, re-running the same query with a changed filter gave {100 * REAL['rerun_same_query_different_size']['more_results']:.1f}% more and {100 * REAL['rerun_same_query_different_size']['fewer_results']:.1f}% fewer results. Sessions need timestamps in realistic bursts, so they are left out.</li>
 </ul>
 </main>
-<footer>Code, generator and numbers: <a href="https://github.com/eforus-overseer/clustering_user_queries">github.com/eforus-overseer/clustering_user_queries</a>. Plotly.js is bundled in this folder (MIT). Header photo: “Wooden Card Catalog Furniture” by Mark Buckawicki, CC0, <a href="https://commons.wikimedia.org/wiki/File:Wooden_Card_Catalog_Furniture.jpg">Wikimedia Commons</a>, pixelized.</footer>
+<footer>Code, generator and numbers: <a href="https://github.com/eforus-overseer/Query-Constellations">github.com/eforus-overseer/Query-Constellations</a>. Plotly.js is bundled in this folder (MIT). Header photo: “Wooden Card Catalog Furniture” by Mark Buckawicki, CC0, <a href="https://commons.wikimedia.org/wiki/File:Wooden_Card_Catalog_Furniture.jpg">Wikimedia Commons</a>, pixelized.</footer>
 </body></html>"""
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(page, encoding="utf-8")
@@ -461,13 +739,16 @@ def main() -> None:
         ("archetype-profile", chart_archetype_profile(), '<span class="tag">synthetic</span>Every personality still spends a big share of searches on single-entity lookups: the personalities differ in the rest.'),
         ("entities", chart_entities(), '<span class="tag">synthetic</span>Counts of searches touched by each replacement rule.'),
         ("recipes", chart_recipes(), '<span class="tag">synthetic</span>The orange bar is the word recipe with entities replaced. NMI compares clusters to the generator&#39;s hidden families.'),
+        ("hierarchical", chart_hierarchical(), '<span class="tag">synthetic</span>Blue is K-means, orange is agglomerative clustering. The character runs are the original notebook&#39;s recipe. K=50 is the finer cut the original study also reported.'),
+        ("hierarchical-sizes", chart_hierarchical_sizes(), '<span class="tag">synthetic</span>Sizes on the shared sample, for the headline model only. The full list of sizes is in <span class="mono">results/hierarchical_sizes.csv</span>.'),
+        ("dendrogram", chart_dendrogram(), '<span class="tag">synthetic</span>Leaf labels are how many of the sample searches sit in that branch. Branches below the dashed line have not yet merged into the 20 groups; branches above it have.'),
         ("sizes-compare", chart_sizes_compare(), '<span class="tag real">original aggregate</span><span class="tag">synthetic</span>Not a target of the calibration, so differences are informative.'),
     ]
     PNG.mkdir(parents=True, exist_ok=True)
-    readme_pngs = {"length", "response", "lorenz", "map", "sizes", "recipes"}
+    readme_pngs = {"length", "response", "lorenz", "map", "sizes", "recipes", "hierarchical", "hierarchical-sizes", "dendrogram"}
     sections = []
     for name, fig, cap in figs:
-        h = {"map": 640, "sizes": 700, "orgtype": 700, "archetype-profile": 700, "empty": 640, "archetypes": 600}.get(name, 520)
+        h = {"map": 640, "sizes": 700, "orgtype": 700, "archetype-profile": 700, "empty": 640, "archetypes": 600, "dendrogram": 680, "hierarchical": 520}.get(name, 520)
         if name in readme_pngs:
             try:
                 fig.write_image(str(PNG / f"{name}.png"), width=960, height=h, scale=2)

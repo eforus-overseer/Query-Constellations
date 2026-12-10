@@ -265,5 +265,12 @@
   "char_replaced": 124,
   "distinct_tokens_raw": 65159,
   "distinct_tokens_replaced": 58492
- }
+ },
+ "hierarchical_sample_n": 10000,
+ "hierarchical_sample_seed": 1,
+ "hierarchical_linkage": "average",
+ "hierarchical_distance": "cosine",
+ "hierarchical_headline_kmeans_nmi": 0.7671,
+ "hierarchical_headline_agglomerative_nmi": 0.4065,
+ "hierarchical_headline_ari_between": 0.0873
 }
