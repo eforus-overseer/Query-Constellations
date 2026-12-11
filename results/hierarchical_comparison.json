@@ -48,6 +48,7 @@
   "cut_distance": 0.951871,
   "n_leaves": 30
  },
+ "domain_insights_file": "hierarchical_insights.json",
  "linkage_inversions": {
   "word_raw": 0,
   "word_rep": 0,

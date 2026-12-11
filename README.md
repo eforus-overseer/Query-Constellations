@@ -32,7 +32,7 @@ On the synthetic log the same pipeline is rebuilt end to end, and extended:
 - an **IP_ADDRESS** placeholder next to the original four,
 - **theme labels** for every cluster, **organisation-type × cluster** and **analyst “search personality”** views, a 2-D **map** with the query on hover,
 - a **before / after** comparison of entity replacement, scored against the hidden query families that only a synthetic log has,
-- a **hierarchical clustering** comparison (average linkage, cosine distance) against K-means at the same K, with a truncated dendrogram,
+- a **hierarchical clustering** comparison (average linkage, cosine distance) against K-means at the same K, with a truncated dendrogram and a family-level reading of what that tree swallows and what it peels off,
 - a **calibration table** that sets synthetic against the original on every statistic.
 
 [![Original vs synthetic concentration](assets/charts/lorenz.png)](https://eforus-overseer.github.io/Query-Constellations/#lorenz)
@@ -79,7 +79,47 @@ K-means is what the map and the theme names use, and it runs on every row. The t
 
 [![Truncated dendrogram](assets/charts/dendrogram.png)](https://eforus-overseer.github.io/Query-Constellations/#dendrogram)
 
-Full numbers: [`results/hierarchical_comparison.csv`](results/hierarchical_comparison.csv) and [`results/hierarchical_comparison.json`](results/hierarchical_comparison.json). Cluster sizes: [`results/hierarchical_sizes.csv`](results/hierarchical_sizes.csv).
+<!-- insights-start -->
+### What the tree actually tells us
+
+The K=20 cut, at cosine distance 0.952, is one bulk plus a few branches. The largest cluster holds 6,685 of the 10,000 searches (66.8%). Brand lookups are its largest family and only 27.8% of it, so the cluster is a mixture. 11 of the 19 families have at least 90% of their searches in it: all domain lookups, all credential lookups, all number lookups, all date-range searches, all pasted entity lists, and all hash lists; 94.5% of brand lookups, 92.1% of wildcards, 99.3% of e-mail and handle lookups, 99.7% of boolean expressions, and 99.3% of marketplace OR groups. 12 clusters hold fewer than 20 searches each (50 searches in all), mostly person lookups (26) and brand lookups (19).
+
+Tag browsing: all 134 sit in their own branch of 142 that is 94.4% this family. That branch stays separate until cosine distance 0.964, where it would meet 50 non-English searches. IP lists: all 111 sit in their own branch of 111 that is 100% this family. That branch stays separate until cosine distance 0.997, above the cut at 0.952. 503 of 529 source-filtered keywords, 430 of 451 actor tracking, and 343 of 344 quoted phrases with exclusions share one branch of 1,610, which is 31.2% source-filtered keywords. Topical searches mostly leave the bulk: 802 of 960 sit in a branch of 1,168 that is 68.7% topical searches, and 281 person lookups sit in it too. The 40 wildcards that leave the bulk all contain `site:` and sit in that operator branch. Person lookups are split: 432 of 781 stay in the bulk, and 281 sit with topical searches.
+
+[![Share of each query family inside the bulk cluster](assets/charts/family-fate.png)](https://eforus-overseer.github.io/Query-Constellations/#family-fate)
+
+| family | searches | in the bulk | outside the bulk | K-means on the same rows |
+| --- | ---: | ---: | --- | --- |
+| tag browsing | 134 | 0 (0%) | own branch of 142, 94.4% this family | 100% in a cluster of 134 that is 100% this family |
+| IP lists | 111 | 0 (0%) | own branch of 111, 100% this family | with non-English searches (cluster of 1,871) |
+| quoted phrases with exclusions | 344 | 0 (0%) | 343 with source-filtered keywords (branch of 1,610) | 100% in a cluster of 360 that is 95.6% this family |
+| topical searches | 960 | 7 (0.7%) | 802 in a branch of 1,168, 68.7% this family; 150 with source-filtered keywords (branch of 1,610) | 38.5% in a cluster of 370 that is 100% this family |
+| source-filtered keywords | 529 | 4 (0.8%) | 503 in a branch of 1,610, 31.2% this family; 22 with topical searches (branch of 1,168) | 70.9% in a cluster of 676 that is 55.5% this family |
+| actor tracking | 451 | 6 (1.3%) | 430 with source-filtered keywords (branch of 1,610); 13 with topical searches (branch of 1,168) | 34.6% in a cluster of 280 that is 55.7% this family |
+| non-English searches | 664 | 365 (55%) | 122 in a branch of 122, 100% this family; 65 with source-filtered keywords (branch of 1,610) | 90.2% in a cluster of 1,871 that is 32% this family |
+| person lookups | 781 | 432 (55.3%) | 281 with topical searches (branch of 1,168); 35 with source-filtered keywords (branch of 1,610) | 50.1% in a cluster of 611 that is 64% this family |
+| wildcards | 509 | 469 (92.1%) | 40 with source-filtered keywords (branch of 1,610) | 85.3% in a cluster of 434 that is 100% this family |
+| brand lookups | 1,965 | 1,856 (94.5%) | 48 with topical searches (branch of 1,168); 42 with source-filtered keywords (branch of 1,610) | 71.9% in a cluster of 1,705 that is 82.9% this family |
+| e-mail and handle lookups | 449 | 446 (99.3%) | — | 70.4% in a cluster of 316 that is 100% this family |
+| marketplace OR groups | 305 | 303 (99.3%) | — | 100% in a cluster of 409 that is 74.6% this family |
+| boolean expressions | 314 | 313 (99.7%) | — | 100% in a cluster of 314 that is 100% this family |
+| domain lookups | 850 | 850 (100%) | — | 100% in pure clusters; the largest holds 85.5% |
+| credential lookups | 849 | 849 (100%) | — | 100% in a cluster of 849 that is 100% this family |
+| number lookups | 312 | 312 (100%) | — | 79.5% in a cluster of 459 that is 54% this family |
+| date-range searches | 211 | 211 (100%) | — | with number lookups (cluster of 459) |
+| pasted entity lists | 158 | 158 (100%) | — | with brand lookups (cluster of 1,705) |
+| hash lists | 104 | 104 (100%) | — | with marketplace OR groups (cluster of 409) |
+
+Non-English searches split by script. Cyrillic queries stay mostly in the bulk (146 of 158), CJK queries stay mostly in the bulk (103 of 110), Arabic queries are split (88 of 157 in the bulk), and Latin-script queries mostly leave the bulk (28 of 239 stay). Pure branches that peel: Latin-script branches of 122 and 62, and an Arabic branch of 50. The other 65 non-English searches contain `actor:` and sit in the operator branch. Latin-script here is the generator's Spanish, Portuguese and German word lists: a repeated phrase from a short list can peel, and a single word usually cannot.
+
+K-means, on these same rows, cuts the bulk into families the tree has already merged. It recovers domain lookups, credential lookups, wildcards, and boolean expressions, each with at least 80% of the family in a cluster that is at least 80% that family. The tree had swallowed all of them. K-means also gives quoted phrases with exclusions their own cluster (all 344 of them, in a cluster of 360 that is 95.6% this family). In the tree they only travel as far as the shared operator branch. IP lists run the other way. The tree isolates all 111, and K-means places all 111 in a mixed cluster of 1,871 (5.9% of it; the largest family there is non-English searches). Number lookups and date-range searches meet in the tree at cosine distance 0.185, the closest merge of two pure branches, and K-means keeps them in one cluster of 459 (211 date ranges and 248 number lookups). The tree joins all 104 to boolean expressions at cosine distance 0.621, and K-means places all 104 in the marketplace OR groups cluster (104 of its 409 searches). Pasted entity lists never become their own group either: all 158 stay in the bulk, and K-means places all 158 in the brand lookups cluster (158 of its 1,705 searches).
+
+The other joins of two mostly-pure branches, still below the cut, are pasted entity lists and person lookups (0.290), boolean expressions and marketplace OR groups (0.324), brand lookups and person lookups (0.532), credential lookups and domain lookups (0.581), brand lookups and wildcards (0.776), quoted phrases with exclusions and source-filtered keywords (0.804), and topical searches and person lookups (0.936). Above the cut, tag browsing and non-English searches (0.964) have not merged yet. IP lists stay separate until cosine distance 0.997. Forming early is a different fact from surviving the cut. By cosine distance 0.05, brand lookups, domain lookups, credential lookups, wildcards, e-mail and handle lookups, number lookups, date-range searches, hash lists, and IP lists are already a pure branch holding at least half the family. Entity replacement and the templates leave several of those as one repeated shape, so the distance is about 0. By the cut at 0.952 the ordinary shapes have joined the bulk. A branch survives that cut only when it is still far from everything else.
+
+Part of this picture is the synthetic log, and part of it is the shape of a search. Distance 0, and the clean Latin-script and Arabic branches, come from fixed templates, placeholders for domains, numbers and IP addresses, and non-English text drawn from six short word lists. On a real log a credential search carries extra words and typos, so that branch would form later, and mixed languages would form looser branches than these. What should carry over to a real threat-intel log is coarser. Repeated operator syntax clumps. One-word searches bleed together, whatever script they are written in. Odd syntax, such as a list of IP addresses, sits far from ordinary wording, so average linkage peels it into a small branch and leaves a mixed bulk. K-means is the method that cuts that bulk into groups a person can name. Purities on real queries would be lower: real searches have typos, more than one language in one line, and a session of edits. These 19 families exist only because the generator wrote them.
+<!-- insights-end -->
+
+Full numbers: [`results/hierarchical_comparison.csv`](results/hierarchical_comparison.csv), [`results/hierarchical_comparison.json`](results/hierarchical_comparison.json) and [`results/hierarchical_insights.json`](results/hierarchical_insights.json). Cluster sizes: [`results/hierarchical_sizes.csv`](results/hierarchical_sizes.csv).
 
 ## How the synthetic log is made
 
@@ -100,7 +140,7 @@ Full numbers: [`results/hierarchical_comparison.csv`](results/hierarchical_compa
 3. **K-means** (`random_state=1`): K=10, 20, 50 on raw text, K=20 on replaced text, elbow for K=2..59.
 4. **Interpretation**: top terms per cluster (cluster mean minus overall mean), a theme name from the dominant hidden family, organisation-type × cluster shares, and a second K-means on each analyst's cluster profile (Hellinger distance) to find “search personalities”.
 5. **Map**: TruncatedSVD(50), then t-SNE on a stratified sample of distinct queries.
-6. **Hierarchical comparison**: agglomerative clustering with average linkage and cosine distance, on the same TF-IDF matrices, cut at the same K (20, and 50 where K-means has a run). The pairwise matrix for all 51,901 rows is about 10 GB, so the tree is fit on a stratified sample of 10,000 searches (seed 1). K-means stays fit on the full log; both methods are scored on that sample.
+6. **Hierarchical comparison**: agglomerative clustering with average linkage and cosine distance, on the same TF-IDF matrices, cut at the same K (20, and 50 where K-means has a run). The pairwise matrix for all 51,901 rows is about 10 GB, so the tree is fit on a stratified sample of 10,000 searches (seed 1). K-means stays fit on the full log; both methods are scored on that sample. The headline tree (words, entities replaced, K=20) also records which query families the largest cluster swallows, which peel off, and which families merge first.
 
 ## Limits, said plainly
 
@@ -128,7 +168,7 @@ python scripts/make_hero.py       # optional: re-pixelize the header image
 
 ```
 scripts/generate_data.py   synthetic log, calibrated to results/real_aggregates.json
-scripts/cluster.py         EDA, entity replacement, TF-IDF, K-means, hierarchical comparison, labels, personalities, map
+scripts/cluster.py         EDA, entity replacement, TF-IDF, K-means, hierarchical comparison and its family reading, labels, personalities, map
 scripts/build_site.py      Plotly charts, docs/index.html, README PNGs
 scripts/make_hero.py       pixelized header image
 data/queries_synthetic.csv the synthetic log (51,901 rows, hidden family kept for validation only)
