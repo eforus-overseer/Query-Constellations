@@ -1,0 +1,2313 @@
+{
+ "run": "word_rep_k20",
+ "recipe": "word",
+ "text": "entities replaced",
+ "linkage": "average",
+ "distance": "cosine",
+ "k": 20,
+ "n": 10000,
+ "seed": 1,
+ "cut_distance": 0.951871,
+ "n_families": 19,
+ "thresholds": {
+  "swallowed_min_bulk_share": 0.9,
+  "peeled_max_bulk_share": 0.15,
+  "clean_min_cluster_purity": 0.9,
+  "clean_min_family_share": 0.8,
+  "pure_branch_min_purity": 0.8,
+  "pure_branch_min_count": 8,
+  "merge_min_side_size": 20,
+  "merge_min_side_purity": 0.7,
+  "splinter_max_size": 20,
+  "kmeans_recovered_min_pure_share": 0.8,
+  "kmeans_recovered_min_purity": 0.8
+ },
+ "definitions": {
+  "bulk": "The agglomerative cluster with the most sample rows at the K cut.",
+  "purity": "Share of a cluster belonging to its most common hidden family.",
+  "fate": "Swallowed: at least 90% of the family is in the bulk. Peeled: at most 15% is. Split: in between. A peel is clean when the cluster holding the family is at least 90% that family and holds at least 80% of the family.",
+  "pure_branch": "The largest linkage node that is at least 80% this family and holds at least 8 of its rows. formed_at is the earliest height at which a node that pure already holds half the family (null if that never happens). joins_at is the next merge, the one that drops the fullest pure node below 80%.",
+  "merge": "A merge whose two sides each hold at least 20 rows and are each at least 70% one family, and those families differ.",
+  "kmeans_recovered": "At least 80% of the family sits in K-means clusters that are at least 80% that family. K-means here is the published model, restricted to this sample.",
+  "script": "For non-English queries only. Arabic, Cyrillic, then CJK, by Unicode block; Latin if none of those characters occur. Latin here is the generator's Spanish, Portuguese and German lists."
+ },
+ "bulk": {
+  "rank": 1,
+  "size": 6685,
+  "share": 0.6685,
+  "purity": 0.2776,
+  "majority_family": "brand",
+  "is_bulk": true,
+  "is_splinter": false,
+  "composition": [
+   {
+    "family": "brand",
+    "count": 1856,
+    "share_of_cluster": 0.2776,
+    "share_of_family": 0.9445
+   },
+   {
+    "family": "domain",
+    "count": 850,
+    "share_of_cluster": 0.1272,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "credentials",
+    "count": 849,
+    "share_of_cluster": 0.127,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "wildcard",
+    "count": 469,
+    "share_of_cluster": 0.0702,
+    "share_of_family": 0.9214
+   },
+   {
+    "family": "email_handle",
+    "count": 446,
+    "share_of_cluster": 0.0667,
+    "share_of_family": 0.9933
+   },
+   {
+    "family": "person",
+    "count": 432,
+    "share_of_cluster": 0.0646,
+    "share_of_family": 0.5531
+   },
+   {
+    "family": "non_latin",
+    "count": 365,
+    "share_of_cluster": 0.0546,
+    "share_of_family": 0.5497
+   },
+   {
+    "family": "boolean_mix",
+    "count": 313,
+    "share_of_cluster": 0.0468,
+    "share_of_family": 0.9968
+   },
+   {
+    "family": "number",
+    "count": 312,
+    "share_of_cluster": 0.0467,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "market_or",
+    "count": 303,
+    "share_of_cluster": 0.0453,
+    "share_of_family": 0.9934
+   },
+   {
+    "family": "date_range",
+    "count": 211,
+    "share_of_cluster": 0.0316,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "entity_list",
+    "count": 158,
+    "share_of_cluster": 0.0236,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "hash_list",
+    "count": 104,
+    "share_of_cluster": 0.0156,
+    "share_of_family": 1.0
+   },
+   {
+    "family": "topical",
+    "count": 7,
+    "share_of_cluster": 0.001,
+    "share_of_family": 0.0073
+   },
+   {
+    "family": "actor",
+    "count": 6,
+    "share_of_cluster": 0.0009,
+    "share_of_family": 0.0133
+   },
+   {
+    "family": "site_keyword",
+    "count": 4,
+    "share_of_cluster": 0.0006,
+    "share_of_family": 0.0076
+   }
+  ]
+ },
+ "clusters": [
+  {
+   "rank": 1,
+   "size": 6685,
+   "share": 0.6685,
+   "purity": 0.2776,
+   "majority_family": "brand",
+   "is_bulk": true,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "brand",
+     "count": 1856,
+     "share_of_cluster": 0.2776,
+     "share_of_family": 0.9445
+    },
+    {
+     "family": "domain",
+     "count": 850,
+     "share_of_cluster": 0.1272,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "credentials",
+     "count": 849,
+     "share_of_cluster": 0.127,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "wildcard",
+     "count": 469,
+     "share_of_cluster": 0.0702,
+     "share_of_family": 0.9214
+    },
+    {
+     "family": "email_handle",
+     "count": 446,
+     "share_of_cluster": 0.0667,
+     "share_of_family": 0.9933
+    },
+    {
+     "family": "person",
+     "count": 432,
+     "share_of_cluster": 0.0646,
+     "share_of_family": 0.5531
+    },
+    {
+     "family": "non_latin",
+     "count": 365,
+     "share_of_cluster": 0.0546,
+     "share_of_family": 0.5497
+    },
+    {
+     "family": "boolean_mix",
+     "count": 313,
+     "share_of_cluster": 0.0468,
+     "share_of_family": 0.9968
+    },
+    {
+     "family": "number",
+     "count": 312,
+     "share_of_cluster": 0.0467,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "market_or",
+     "count": 303,
+     "share_of_cluster": 0.0453,
+     "share_of_family": 0.9934
+    },
+    {
+     "family": "date_range",
+     "count": 211,
+     "share_of_cluster": 0.0316,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "entity_list",
+     "count": 158,
+     "share_of_cluster": 0.0236,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "hash_list",
+     "count": 104,
+     "share_of_cluster": 0.0156,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "topical",
+     "count": 7,
+     "share_of_cluster": 0.001,
+     "share_of_family": 0.0073
+    },
+    {
+     "family": "actor",
+     "count": 6,
+     "share_of_cluster": 0.0009,
+     "share_of_family": 0.0133
+    },
+    {
+     "family": "site_keyword",
+     "count": 4,
+     "share_of_cluster": 0.0006,
+     "share_of_family": 0.0076
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "size": 1610,
+   "share": 0.161,
+   "purity": 0.3124,
+   "majority_family": "site_keyword",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "site_keyword",
+     "count": 503,
+     "share_of_cluster": 0.3124,
+     "share_of_family": 0.9509
+    },
+    {
+     "family": "actor",
+     "count": 430,
+     "share_of_cluster": 0.2671,
+     "share_of_family": 0.9534
+    },
+    {
+     "family": "not_filter",
+     "count": 343,
+     "share_of_cluster": 0.213,
+     "share_of_family": 0.9971
+    },
+    {
+     "family": "topical",
+     "count": 150,
+     "share_of_cluster": 0.0932,
+     "share_of_family": 0.1562
+    },
+    {
+     "family": "non_latin",
+     "count": 65,
+     "share_of_cluster": 0.0404,
+     "share_of_family": 0.0979
+    },
+    {
+     "family": "brand",
+     "count": 42,
+     "share_of_cluster": 0.0261,
+     "share_of_family": 0.0214
+    },
+    {
+     "family": "wildcard",
+     "count": 40,
+     "share_of_cluster": 0.0248,
+     "share_of_family": 0.0786
+    },
+    {
+     "family": "person",
+     "count": 35,
+     "share_of_cluster": 0.0217,
+     "share_of_family": 0.0448
+    },
+    {
+     "family": "email_handle",
+     "count": 1,
+     "share_of_cluster": 0.0006,
+     "share_of_family": 0.0022
+    },
+    {
+     "family": "market_or",
+     "count": 1,
+     "share_of_cluster": 0.0006,
+     "share_of_family": 0.0033
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "size": 1168,
+   "share": 0.1168,
+   "purity": 0.6866,
+   "majority_family": "topical",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "topical",
+     "count": 802,
+     "share_of_cluster": 0.6866,
+     "share_of_family": 0.8354
+    },
+    {
+     "family": "person",
+     "count": 281,
+     "share_of_cluster": 0.2406,
+     "share_of_family": 0.3598
+    },
+    {
+     "family": "brand",
+     "count": 48,
+     "share_of_cluster": 0.0411,
+     "share_of_family": 0.0244
+    },
+    {
+     "family": "site_keyword",
+     "count": 22,
+     "share_of_cluster": 0.0188,
+     "share_of_family": 0.0416
+    },
+    {
+     "family": "actor",
+     "count": 13,
+     "share_of_cluster": 0.0111,
+     "share_of_family": 0.0288
+    },
+    {
+     "family": "boolean_mix",
+     "count": 1,
+     "share_of_cluster": 0.0009,
+     "share_of_family": 0.0032
+    },
+    {
+     "family": "market_or",
+     "count": 1,
+     "share_of_cluster": 0.0009,
+     "share_of_family": 0.0033
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "size": 142,
+   "share": 0.0142,
+   "purity": 0.9437,
+   "majority_family": "tags",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "tags",
+     "count": 134,
+     "share_of_cluster": 0.9437,
+     "share_of_family": 1.0
+    },
+    {
+     "family": "person",
+     "count": 7,
+     "share_of_cluster": 0.0493,
+     "share_of_family": 0.009
+    },
+    {
+     "family": "actor",
+     "count": 1,
+     "share_of_cluster": 0.007,
+     "share_of_family": 0.0022
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "size": 122,
+   "share": 0.0122,
+   "purity": 1.0,
+   "majority_family": "non_latin",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "non_latin",
+     "count": 122,
+     "share_of_cluster": 1.0,
+     "share_of_family": 0.1837
+    }
+   ],
+   "script": "latin",
+   "script_n": 122
+  },
+  {
+   "rank": 6,
+   "size": 111,
+   "share": 0.0111,
+   "purity": 1.0,
+   "majority_family": "ip_list",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "ip_list",
+     "count": 111,
+     "share_of_cluster": 1.0,
+     "share_of_family": 1.0
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "size": 62,
+   "share": 0.0062,
+   "purity": 1.0,
+   "majority_family": "non_latin",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "non_latin",
+     "count": 62,
+     "share_of_cluster": 1.0,
+     "share_of_family": 0.0934
+    }
+   ],
+   "script": "latin",
+   "script_n": 62
+  },
+  {
+   "rank": 8,
+   "size": 50,
+   "share": 0.005,
+   "purity": 1.0,
+   "majority_family": "non_latin",
+   "is_bulk": false,
+   "is_splinter": false,
+   "composition": [
+    {
+     "family": "non_latin",
+     "count": 50,
+     "share_of_cluster": 1.0,
+     "share_of_family": 0.0753
+    }
+   ],
+   "script": "arabic",
+   "script_n": 50
+  },
+  {
+   "rank": 9,
+   "size": 12,
+   "share": 0.0012,
+   "purity": 0.5833,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 7,
+     "share_of_cluster": 0.5833,
+     "share_of_family": 0.009
+    },
+    {
+     "family": "brand",
+     "count": 5,
+     "share_of_cluster": 0.4167,
+     "share_of_family": 0.0025
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "size": 7,
+   "share": 0.0007,
+   "purity": 0.5714,
+   "majority_family": "brand",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "brand",
+     "count": 4,
+     "share_of_cluster": 0.5714,
+     "share_of_family": 0.002
+    },
+    {
+     "family": "person",
+     "count": 3,
+     "share_of_cluster": 0.4286,
+     "share_of_family": 0.0038
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "size": 5,
+   "share": 0.0005,
+   "purity": 0.6,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 3,
+     "share_of_cluster": 0.6,
+     "share_of_family": 0.0038
+    },
+    {
+     "family": "brand",
+     "count": 2,
+     "share_of_cluster": 0.4,
+     "share_of_family": 0.001
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "size": 5,
+   "share": 0.0005,
+   "purity": 0.8,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 4,
+     "share_of_cluster": 0.8,
+     "share_of_family": 0.0051
+    },
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.2,
+     "share_of_family": 0.0005
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "size": 4,
+   "share": 0.0004,
+   "purity": 0.5,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 2,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0026
+    },
+    {
+     "family": "not_filter",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.0029
+    },
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.0005
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "size": 4,
+   "share": 0.0004,
+   "purity": 0.25,
+   "majority_family": "brand",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.0005
+    },
+    {
+     "family": "topical",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.001
+    },
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.0013
+    },
+    {
+     "family": "email_handle",
+     "count": 1,
+     "share_of_cluster": 0.25,
+     "share_of_family": 0.0022
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "size": 3,
+   "share": 0.0003,
+   "purity": 0.3333,
+   "majority_family": "brand",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.3333,
+     "share_of_family": 0.0005
+    },
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.3333,
+     "share_of_family": 0.0013
+    },
+    {
+     "family": "actor",
+     "count": 1,
+     "share_of_cluster": 0.3333,
+     "share_of_family": 0.0022
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "size": 2,
+   "share": 0.0002,
+   "purity": 0.5,
+   "majority_family": "email_handle",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "email_handle",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0022
+    },
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0013
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "size": 2,
+   "share": 0.0002,
+   "purity": 0.5,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0013
+    },
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0005
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "size": 2,
+   "share": 0.0002,
+   "purity": 0.5,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0013
+    },
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0005
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "size": 2,
+   "share": 0.0002,
+   "purity": 0.5,
+   "majority_family": "person",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0013
+    },
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0005
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "size": 2,
+   "share": 0.0002,
+   "purity": 0.5,
+   "majority_family": "brand",
+   "is_bulk": false,
+   "is_splinter": true,
+   "composition": [
+    {
+     "family": "brand",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0005
+    },
+    {
+     "family": "person",
+     "count": 1,
+     "share_of_cluster": 0.5,
+     "share_of_family": 0.0013
+    }
+   ]
+  }
+ ],
+ "splinters": {
+  "max_size": 20,
+  "n_clusters": 12,
+  "n_searches": 50,
+  "top_families": [
+   {
+    "family": "person",
+    "count": 26
+   },
+   {
+    "family": "brand",
+    "count": 19
+   },
+   {
+    "family": "email_handle",
+    "count": 2
+   },
+   {
+    "family": "actor",
+    "count": 1
+   }
+  ]
+ },
+ "fates": {
+  "peeled_clean": [
+   "tags",
+   "ip_list"
+  ],
+  "peeled_with_neighbors": [
+   "not_filter",
+   "topical",
+   "site_keyword",
+   "actor"
+  ],
+  "split": [
+   "non_latin",
+   "person"
+  ],
+  "swallowed": [
+   "wildcard",
+   "brand",
+   "email_handle",
+   "market_or",
+   "boolean_mix",
+   "domain",
+   "credentials",
+   "number",
+   "date_range",
+   "entity_list",
+   "hash_list"
+  ]
+ },
+ "families": [
+  {
+   "family": "tags",
+   "short": "tag browsing",
+   "chart_label": "tags:",
+   "n": 134,
+   "in_bulk": 0,
+   "in_bulk_share": 0.0,
+   "fate": "peeled_clean",
+   "destinations": [
+    {
+     "rank": 4,
+     "size": 142,
+     "count": 134,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.9437,
+     "cluster_majority": "tags",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 4,
+    "size": 142,
+    "count": 134,
+    "share_of_family": 1.0,
+    "cluster_purity": 0.9437,
+    "cluster_majority": "tags",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 134,
+    "share_of_family": 1.0,
+    "purity": 0.9437,
+    "height": 0.945756,
+    "formed_at": 0.599836,
+    "joins_at": 0.964487,
+    "joins_above_cut": true,
+    "purity_after_join": 0.6979,
+    "partner_family": "non_latin",
+    "partner_n": 50,
+    "partner_side_size": 50,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 134,
+    "largest_share": 1.0,
+    "largest_cluster_size": 134,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "tags",
+    "largest_cluster_top": [
+     {
+      "family": "tags",
+      "count": 134,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 1.0,
+    "recovered": true
+   }
+  },
+  {
+   "family": "ip_list",
+   "short": "IP lists",
+   "chart_label": "IP list",
+   "n": 111,
+   "in_bulk": 0,
+   "in_bulk_share": 0.0,
+   "fate": "peeled_clean",
+   "destinations": [
+    {
+     "rank": 6,
+     "size": 111,
+     "count": 111,
+     "share_of_family": 1.0,
+     "cluster_purity": 1.0,
+     "cluster_majority": "ip_list",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 6,
+    "size": 111,
+    "count": 111,
+    "share_of_family": 1.0,
+    "cluster_purity": 1.0,
+    "cluster_majority": "ip_list",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 111,
+    "share_of_family": 1.0,
+    "purity": 1.0,
+    "height": 0.033961,
+    "formed_at": 0.007219,
+    "joins_at": 0.996529,
+    "joins_above_cut": true,
+    "purity_after_join": 0.0111,
+    "partner_family": "brand",
+    "partner_n": 1965,
+    "partner_side_size": 9889,
+    "partner_side_purity": 0.1987
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 111,
+    "largest_share": 1.0,
+    "largest_cluster_size": 1871,
+    "largest_cluster_purity": 0.3201,
+    "largest_cluster_majority": "non_latin",
+    "largest_cluster_top": [
+     {
+      "family": "non_latin",
+      "count": 599,
+      "share_of_cluster": 0.3201
+     },
+     {
+      "family": "brand",
+      "count": 552,
+      "share_of_cluster": 0.295
+     },
+     {
+      "family": "topical",
+      "count": 286,
+      "share_of_cluster": 0.1529
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "not_filter",
+   "short": "quoted phrases with exclusions",
+   "chart_label": "quoted NOT",
+   "n": 344,
+   "in_bulk": 0,
+   "in_bulk_share": 0.0,
+   "fate": "peeled_with_neighbors",
+   "destinations": [
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 343,
+     "share_of_family": 0.9971,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 2,
+    "size": 1610,
+    "count": 343,
+    "share_of_family": 0.9971,
+    "cluster_purity": 0.3124,
+    "cluster_majority": "site_keyword",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 287,
+    "share_of_family": 0.8343,
+    "purity": 0.8107,
+    "height": 0.723843,
+    "formed_at": 0.668707,
+    "joins_at": 0.734257,
+    "joins_above_cut": false,
+    "purity_after_join": 0.7895,
+    "partner_family": "not_filter",
+    "partner_n": 13,
+    "partner_side_size": 26,
+    "partner_side_purity": 0.5
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 344,
+    "largest_share": 1.0,
+    "largest_cluster_size": 360,
+    "largest_cluster_purity": 0.9556,
+    "largest_cluster_majority": "not_filter",
+    "largest_cluster_top": [
+     {
+      "family": "not_filter",
+      "count": 344,
+      "share_of_cluster": 0.9556
+     },
+     {
+      "family": "site_keyword",
+      "count": 16,
+      "share_of_cluster": 0.0444
+     }
+    ],
+    "pure_share": 1.0,
+    "recovered": true
+   }
+  },
+  {
+   "family": "topical",
+   "short": "topical searches",
+   "chart_label": "topical words",
+   "n": 960,
+   "in_bulk": 7,
+   "in_bulk_share": 0.0073,
+   "fate": "peeled_with_neighbors",
+   "destinations": [
+    {
+     "rank": 3,
+     "size": 1168,
+     "count": 802,
+     "share_of_family": 0.8354,
+     "cluster_purity": 0.6866,
+     "cluster_majority": "topical",
+     "is_bulk": false
+    },
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 150,
+     "share_of_family": 0.1562,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    },
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 7,
+     "share_of_family": 0.0073,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": {
+    "rank": 3,
+    "size": 1168,
+    "count": 802,
+    "share_of_family": 0.8354,
+    "cluster_purity": 0.6866,
+    "cluster_majority": "topical",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 801,
+    "share_of_family": 0.8344,
+    "purity": 0.9674,
+    "height": 0.885255,
+    "formed_at": 0.828345,
+    "joins_at": 0.936251,
+    "joins_above_cut": false,
+    "purity_after_join": 0.6866,
+    "partner_family": "person",
+    "partner_n": 281,
+    "partner_side_size": 340,
+    "partner_side_purity": 0.8265
+   },
+   "kmeans": {
+    "n_clusters": 4,
+    "largest_count": 370,
+    "largest_share": 0.3854,
+    "largest_cluster_size": 370,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "topical",
+    "largest_cluster_top": [
+     {
+      "family": "topical",
+      "count": 370,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 0.3854,
+    "recovered": false
+   }
+  },
+  {
+   "family": "site_keyword",
+   "short": "source-filtered keywords",
+   "chart_label": "site: keyword",
+   "n": 529,
+   "in_bulk": 4,
+   "in_bulk_share": 0.0076,
+   "fate": "peeled_with_neighbors",
+   "destinations": [
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 503,
+     "share_of_family": 0.9509,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    },
+    {
+     "rank": 3,
+     "size": 1168,
+     "count": 22,
+     "share_of_family": 0.0416,
+     "cluster_purity": 0.6866,
+     "cluster_majority": "topical",
+     "is_bulk": false
+    },
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 4,
+     "share_of_family": 0.0076,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": {
+    "rank": 2,
+    "size": 1610,
+    "count": 503,
+    "share_of_family": 0.9509,
+    "cluster_purity": 0.3124,
+    "cluster_majority": "site_keyword",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 239,
+    "share_of_family": 0.4518,
+    "purity": 0.8659,
+    "height": 0.801842,
+    "formed_at": null,
+    "joins_at": 0.804103,
+    "joins_above_cut": false,
+    "purity_after_join": 0.4691,
+    "partner_family": "not_filter",
+    "partner_n": 330,
+    "partner_side_size": 436,
+    "partner_side_purity": 0.7569
+   },
+   "kmeans": {
+    "n_clusters": 5,
+    "largest_count": 375,
+    "largest_share": 0.7089,
+    "largest_cluster_size": 676,
+    "largest_cluster_purity": 0.5547,
+    "largest_cluster_majority": "site_keyword",
+    "largest_cluster_top": [
+     {
+      "family": "site_keyword",
+      "count": 375,
+      "share_of_cluster": 0.5547
+     },
+     {
+      "family": "person",
+      "count": 152,
+      "share_of_cluster": 0.2249
+     },
+     {
+      "family": "topical",
+      "count": 84,
+      "share_of_cluster": 0.1243
+     }
+    ],
+    "pure_share": 0.0019,
+    "recovered": false
+   }
+  },
+  {
+   "family": "actor",
+   "short": "actor tracking",
+   "chart_label": "actor:",
+   "n": 451,
+   "in_bulk": 6,
+   "in_bulk_share": 0.0133,
+   "fate": "peeled_with_neighbors",
+   "destinations": [
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 430,
+     "share_of_family": 0.9534,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    },
+    {
+     "rank": 3,
+     "size": 1168,
+     "count": 13,
+     "share_of_family": 0.0288,
+     "cluster_purity": 0.6866,
+     "cluster_majority": "topical",
+     "is_bulk": false
+    },
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 6,
+     "share_of_family": 0.0133,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": {
+    "rank": 2,
+    "size": 1610,
+    "count": 430,
+    "share_of_family": 0.9534,
+    "cluster_purity": 0.3124,
+    "cluster_majority": "site_keyword",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 215,
+    "share_of_family": 0.4767,
+    "purity": 0.9817,
+    "height": 0.706701,
+    "formed_at": null,
+    "joins_at": 0.71325,
+    "joins_above_cut": false,
+    "purity_after_join": 0.7252,
+    "partner_family": "actor",
+    "partner_n": 136,
+    "partner_side_size": 265,
+    "partner_side_purity": 0.5132
+   },
+   "kmeans": {
+    "n_clusters": 5,
+    "largest_count": 156,
+    "largest_share": 0.3459,
+    "largest_cluster_size": 280,
+    "largest_cluster_purity": 0.5571,
+    "largest_cluster_majority": "actor",
+    "largest_cluster_top": [
+     {
+      "family": "actor",
+      "count": 156,
+      "share_of_cluster": 0.5571
+     },
+     {
+      "family": "non_latin",
+      "count": 65,
+      "share_of_cluster": 0.2321
+     },
+     {
+      "family": "site_keyword",
+      "count": 59,
+      "share_of_cluster": 0.2107
+     }
+    ],
+    "pure_share": 0.5255,
+    "recovered": false
+   }
+  },
+  {
+   "family": "non_latin",
+   "short": "non-English searches",
+   "chart_label": "non-English",
+   "n": 664,
+   "in_bulk": 365,
+   "in_bulk_share": 0.5497,
+   "fate": "split",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 365,
+     "share_of_family": 0.5497,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    },
+    {
+     "rank": 5,
+     "size": 122,
+     "count": 122,
+     "share_of_family": 0.1837,
+     "cluster_purity": 1.0,
+     "cluster_majority": "non_latin",
+     "is_bulk": false
+    },
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 65,
+     "share_of_family": 0.0979,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    },
+    {
+     "rank": 7,
+     "size": 62,
+     "count": 62,
+     "share_of_family": 0.0934,
+     "cluster_purity": 1.0,
+     "cluster_majority": "non_latin",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 5,
+    "size": 122,
+    "count": 122,
+    "share_of_family": 0.1837,
+    "cluster_purity": 1.0,
+    "cluster_majority": "non_latin",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 146,
+    "share_of_family": 0.2199,
+    "purity": 1.0,
+    "height": 0.919818,
+    "formed_at": null,
+    "joins_at": 0.938853,
+    "joins_above_cut": false,
+    "purity_after_join": 0.0452,
+    "partner_family": "brand",
+    "partner_n": 1821,
+    "partner_side_size": 5649,
+    "partner_side_purity": 0.3224
+   },
+   "kmeans": {
+    "n_clusters": 2,
+    "largest_count": 599,
+    "largest_share": 0.9021,
+    "largest_cluster_size": 1871,
+    "largest_cluster_purity": 0.3201,
+    "largest_cluster_majority": "non_latin",
+    "largest_cluster_top": [
+     {
+      "family": "non_latin",
+      "count": 599,
+      "share_of_cluster": 0.3201
+     },
+     {
+      "family": "brand",
+      "count": 552,
+      "share_of_cluster": 0.295
+     },
+     {
+      "family": "topical",
+      "count": 286,
+      "share_of_cluster": 0.1529
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "person",
+   "short": "person lookups",
+   "chart_label": "person name",
+   "n": 781,
+   "in_bulk": 432,
+   "in_bulk_share": 0.5531,
+   "fate": "split",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 432,
+     "share_of_family": 0.5531,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    },
+    {
+     "rank": 3,
+     "size": 1168,
+     "count": 281,
+     "share_of_family": 0.3598,
+     "cluster_purity": 0.6866,
+     "cluster_majority": "topical",
+     "is_bulk": false
+    },
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 35,
+     "share_of_family": 0.0448,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 3,
+    "size": 1168,
+    "count": 281,
+    "share_of_family": 0.3598,
+    "cluster_purity": 0.6866,
+    "cluster_majority": "topical",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 281,
+    "share_of_family": 0.3598,
+    "purity": 0.8265,
+    "height": 0.933945,
+    "formed_at": null,
+    "joins_at": 0.936251,
+    "joins_above_cut": false,
+    "purity_after_join": 0.2406,
+    "partner_family": "topical",
+    "partner_n": 801,
+    "partner_side_size": 828,
+    "partner_side_purity": 0.9674
+   },
+   "kmeans": {
+    "n_clusters": 4,
+    "largest_count": 391,
+    "largest_share": 0.5006,
+    "largest_cluster_size": 611,
+    "largest_cluster_purity": 0.6399,
+    "largest_cluster_majority": "person",
+    "largest_cluster_top": [
+     {
+      "family": "person",
+      "count": 391,
+      "share_of_cluster": 0.6399
+     },
+     {
+      "family": "topical",
+      "count": 220,
+      "share_of_cluster": 0.3601
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "wildcard",
+   "short": "wildcards",
+   "chart_label": "wildcard *",
+   "n": 509,
+   "in_bulk": 469,
+   "in_bulk_share": 0.9214,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 469,
+     "share_of_family": 0.9214,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    },
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 40,
+     "share_of_family": 0.0786,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 2,
+    "size": 1610,
+    "count": 40,
+    "share_of_family": 0.0786,
+    "cluster_purity": 0.3124,
+    "cluster_majority": "site_keyword",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 466,
+    "share_of_family": 0.9155,
+    "purity": 1.0,
+    "height": 0.686641,
+    "formed_at": 0.0,
+    "joins_at": 0.775652,
+    "joins_above_cut": false,
+    "purity_after_join": 0.1969,
+    "partner_family": "brand",
+    "partner_n": 1413,
+    "partner_side_size": 1901,
+    "partner_side_purity": 0.7433
+   },
+   "kmeans": {
+    "n_clusters": 3,
+    "largest_count": 434,
+    "largest_share": 0.8527,
+    "largest_cluster_size": 434,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "wildcard",
+    "largest_cluster_top": [
+     {
+      "family": "wildcard",
+      "count": 434,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 0.8527,
+    "recovered": true
+   }
+  },
+  {
+   "family": "brand",
+   "short": "brand lookups",
+   "chart_label": "brand lookup",
+   "n": 1965,
+   "in_bulk": 1856,
+   "in_bulk_share": 0.9445,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 1856,
+     "share_of_family": 0.9445,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    },
+    {
+     "rank": 3,
+     "size": 1168,
+     "count": 48,
+     "share_of_family": 0.0244,
+     "cluster_purity": 0.6866,
+     "cluster_majority": "topical",
+     "is_bulk": false
+    },
+    {
+     "rank": 2,
+     "size": 1610,
+     "count": 42,
+     "share_of_family": 0.0214,
+     "cluster_purity": 0.3124,
+     "cluster_majority": "site_keyword",
+     "is_bulk": false
+    }
+   ],
+   "primary_outside": {
+    "rank": 3,
+    "size": 1168,
+    "count": 48,
+    "share_of_family": 0.0244,
+    "cluster_purity": 0.6866,
+    "cluster_majority": "topical",
+    "is_bulk": false
+   },
+   "pure_branch": {
+    "n": 1413,
+    "share_of_family": 0.7191,
+    "purity": 0.8287,
+    "height": 0.395324,
+    "formed_at": 0.0,
+    "joins_at": 0.532455,
+    "joins_above_cut": false,
+    "purity_after_join": 0.7433,
+    "partner_family": "person",
+    "partner_n": 196,
+    "partner_side_size": 196,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 2,
+    "largest_count": 1413,
+    "largest_share": 0.7191,
+    "largest_cluster_size": 1705,
+    "largest_cluster_purity": 0.8287,
+    "largest_cluster_majority": "brand",
+    "largest_cluster_top": [
+     {
+      "family": "brand",
+      "count": 1413,
+      "share_of_cluster": 0.8287
+     },
+     {
+      "family": "entity_list",
+      "count": 158,
+      "share_of_cluster": 0.0927
+     },
+     {
+      "family": "person",
+      "count": 72,
+      "share_of_cluster": 0.0422
+     }
+    ],
+    "pure_share": 0.7191,
+    "recovered": false
+   }
+  },
+  {
+   "family": "email_handle",
+   "short": "e-mail and handle lookups",
+   "chart_label": "email / handle",
+   "n": 449,
+   "in_bulk": 446,
+   "in_bulk_share": 0.9933,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 446,
+     "share_of_family": 0.9933,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 316,
+    "share_of_family": 0.7038,
+    "purity": 1.0,
+    "height": 0.0,
+    "formed_at": 0.0,
+    "joins_at": 0.802846,
+    "joins_above_cut": false,
+    "purity_after_join": 0.156,
+    "partner_family": "brand",
+    "partner_n": 1413,
+    "partner_side_size": 2491,
+    "partner_side_purity": 0.5672
+   },
+   "kmeans": {
+    "n_clusters": 4,
+    "largest_count": 316,
+    "largest_share": 0.7038,
+    "largest_cluster_size": 316,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "email_handle",
+    "largest_cluster_top": [
+     {
+      "family": "email_handle",
+      "count": 316,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 0.7038,
+    "recovered": false
+   }
+  },
+  {
+   "family": "market_or",
+   "short": "marketplace OR groups",
+   "chart_label": "marketplace OR",
+   "n": 305,
+   "in_bulk": 303,
+   "in_bulk_share": 0.9934,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 303,
+     "share_of_family": 0.9934,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 262,
+    "share_of_family": 0.859,
+    "purity": 1.0,
+    "height": 0.317055,
+    "formed_at": 0.162028,
+    "joins_at": 0.324476,
+    "joins_above_cut": false,
+    "purity_after_join": 0.479,
+    "partner_family": "boolean_mix",
+    "partner_n": 285,
+    "partner_side_size": 285,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 305,
+    "largest_share": 1.0,
+    "largest_cluster_size": 409,
+    "largest_cluster_purity": 0.7457,
+    "largest_cluster_majority": "market_or",
+    "largest_cluster_top": [
+     {
+      "family": "market_or",
+      "count": 305,
+      "share_of_cluster": 0.7457
+     },
+     {
+      "family": "hash_list",
+      "count": 104,
+      "share_of_cluster": 0.2543
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "boolean_mix",
+   "short": "boolean expressions",
+   "chart_label": "boolean mix",
+   "n": 314,
+   "in_bulk": 313,
+   "in_bulk_share": 0.9968,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 313,
+     "share_of_family": 0.9968,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 285,
+    "share_of_family": 0.9076,
+    "purity": 1.0,
+    "height": 0.32223,
+    "formed_at": 0.214341,
+    "joins_at": 0.324476,
+    "joins_above_cut": false,
+    "purity_after_join": 0.521,
+    "partner_family": "market_or",
+    "partner_n": 262,
+    "partner_side_size": 262,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 314,
+    "largest_share": 1.0,
+    "largest_cluster_size": 314,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "boolean_mix",
+    "largest_cluster_top": [
+     {
+      "family": "boolean_mix",
+      "count": 314,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 1.0,
+    "recovered": true
+   }
+  },
+  {
+   "family": "domain",
+   "short": "domain lookups",
+   "chart_label": "bare domain",
+   "n": 850,
+   "in_bulk": 850,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 850,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 727,
+    "share_of_family": 0.8553,
+    "purity": 1.0,
+    "height": 0.0,
+    "formed_at": 0.0,
+    "joins_at": 0.58124,
+    "joins_above_cut": false,
+    "purity_after_join": 0.4613,
+    "partner_family": "credentials",
+    "partner_n": 849,
+    "partner_side_size": 849,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 2,
+    "largest_count": 727,
+    "largest_share": 0.8553,
+    "largest_cluster_size": 727,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "domain",
+    "largest_cluster_top": [
+     {
+      "family": "domain",
+      "count": 727,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 1.0,
+    "recovered": true
+   }
+  },
+  {
+   "family": "credentials",
+   "short": "credential lookups",
+   "chart_label": "credentials:",
+   "n": 849,
+   "in_bulk": 849,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 849,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 849,
+    "share_of_family": 1.0,
+    "purity": 1.0,
+    "height": 0.0,
+    "formed_at": 0.0,
+    "joins_at": 0.58124,
+    "joins_above_cut": false,
+    "purity_after_join": 0.5387,
+    "partner_family": "domain",
+    "partner_n": 727,
+    "partner_side_size": 727,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 849,
+    "largest_share": 1.0,
+    "largest_cluster_size": 849,
+    "largest_cluster_purity": 1.0,
+    "largest_cluster_majority": "credentials",
+    "largest_cluster_top": [
+     {
+      "family": "credentials",
+      "count": 849,
+      "share_of_cluster": 1.0
+     }
+    ],
+    "pure_share": 1.0,
+    "recovered": true
+   }
+  },
+  {
+   "family": "number",
+   "short": "number lookups",
+   "chart_label": "number / ID",
+   "n": 312,
+   "in_bulk": 312,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 312,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 248,
+    "share_of_family": 0.7949,
+    "purity": 1.0,
+    "height": 0.0,
+    "formed_at": 0.0,
+    "joins_at": 0.184628,
+    "joins_above_cut": false,
+    "purity_after_join": 0.5403,
+    "partner_family": "date_range",
+    "partner_n": 211,
+    "partner_side_size": 211,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 2,
+    "largest_count": 248,
+    "largest_share": 0.7949,
+    "largest_cluster_size": 459,
+    "largest_cluster_purity": 0.5403,
+    "largest_cluster_majority": "number",
+    "largest_cluster_top": [
+     {
+      "family": "number",
+      "count": 248,
+      "share_of_cluster": 0.5403
+     },
+     {
+      "family": "date_range",
+      "count": 211,
+      "share_of_cluster": 0.4597
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "date_range",
+   "short": "date-range searches",
+   "chart_label": "date range",
+   "n": 211,
+   "in_bulk": 211,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 211,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 211,
+    "share_of_family": 1.0,
+    "purity": 1.0,
+    "height": 0.098593,
+    "formed_at": 0.0,
+    "joins_at": 0.184628,
+    "joins_above_cut": false,
+    "purity_after_join": 0.4597,
+    "partner_family": "number",
+    "partner_n": 248,
+    "partner_side_size": 248,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 211,
+    "largest_share": 1.0,
+    "largest_cluster_size": 459,
+    "largest_cluster_purity": 0.5403,
+    "largest_cluster_majority": "number",
+    "largest_cluster_top": [
+     {
+      "family": "number",
+      "count": 248,
+      "share_of_cluster": 0.5403
+     },
+     {
+      "family": "date_range",
+      "count": 211,
+      "share_of_cluster": 0.4597
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "entity_list",
+   "short": "pasted entity lists",
+   "chart_label": "pasted list",
+   "n": 158,
+   "in_bulk": 158,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 158,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 158,
+    "share_of_family": 1.0,
+    "purity": 1.0,
+    "height": 0.203599,
+    "formed_at": 0.071694,
+    "joins_at": 0.290468,
+    "joins_above_cut": false,
+    "purity_after_join": 0.687,
+    "partner_family": "person",
+    "partner_n": 72,
+    "partner_side_size": 72,
+    "partner_side_purity": 1.0
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 158,
+    "largest_share": 1.0,
+    "largest_cluster_size": 1705,
+    "largest_cluster_purity": 0.8287,
+    "largest_cluster_majority": "brand",
+    "largest_cluster_top": [
+     {
+      "family": "brand",
+      "count": 1413,
+      "share_of_cluster": 0.8287
+     },
+     {
+      "family": "entity_list",
+      "count": 158,
+      "share_of_cluster": 0.0927
+     },
+     {
+      "family": "person",
+      "count": 72,
+      "share_of_cluster": 0.0422
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  },
+  {
+   "family": "hash_list",
+   "short": "hash lists",
+   "chart_label": "hash list",
+   "n": 104,
+   "in_bulk": 104,
+   "in_bulk_share": 1.0,
+   "fate": "swallowed",
+   "destinations": [
+    {
+     "rank": 1,
+     "size": 6685,
+     "count": 104,
+     "share_of_family": 1.0,
+     "cluster_purity": 0.2776,
+     "cluster_majority": "brand",
+     "is_bulk": true
+    }
+   ],
+   "primary_outside": null,
+   "pure_branch": {
+    "n": 104,
+    "share_of_family": 1.0,
+    "purity": 1.0,
+    "height": 0.029367,
+    "formed_at": 0.00074,
+    "joins_at": 0.620805,
+    "joins_above_cut": false,
+    "purity_after_join": 0.1448,
+    "partner_family": "boolean_mix",
+    "partner_n": 313,
+    "partner_side_size": 614,
+    "partner_side_purity": 0.5098
+   },
+   "kmeans": {
+    "n_clusters": 1,
+    "largest_count": 104,
+    "largest_share": 1.0,
+    "largest_cluster_size": 409,
+    "largest_cluster_purity": 0.7457,
+    "largest_cluster_majority": "market_or",
+    "largest_cluster_top": [
+     {
+      "family": "market_or",
+      "count": 305,
+      "share_of_cluster": 0.7457
+     },
+     {
+      "family": "hash_list",
+      "count": 104,
+      "share_of_cluster": 0.2543
+     }
+    ],
+    "pure_share": 0.0,
+    "recovered": false
+   }
+  }
+ ],
+ "merges": [
+  {
+   "distance": 0.184628,
+   "above_cut": false,
+   "left": {
+    "family": "number",
+    "n": 248,
+    "side_size": 248,
+    "side_purity": 1.0
+   },
+   "right": {
+    "family": "date_range",
+    "n": 211,
+    "side_size": 211,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.284314,
+   "above_cut": false,
+   "left": {
+    "family": "actor",
+    "n": 113,
+    "side_size": 140,
+    "side_purity": 0.8071
+   },
+   "right": {
+    "family": "non_latin",
+    "n": 38,
+    "side_size": 38,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.290468,
+   "above_cut": false,
+   "left": {
+    "family": "entity_list",
+    "n": 158,
+    "side_size": 158,
+    "side_purity": 1.0
+   },
+   "right": {
+    "family": "person",
+    "n": 72,
+    "side_size": 72,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.324476,
+   "above_cut": false,
+   "left": {
+    "family": "boolean_mix",
+    "n": 285,
+    "side_size": 285,
+    "side_purity": 1.0
+   },
+   "right": {
+    "family": "market_or",
+    "n": 262,
+    "side_size": 262,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.532455,
+   "above_cut": false,
+   "left": {
+    "family": "brand",
+    "n": 1413,
+    "side_size": 1705,
+    "side_purity": 0.8287
+   },
+   "right": {
+    "family": "person",
+    "n": 196,
+    "side_size": 196,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.58124,
+   "above_cut": false,
+   "left": {
+    "family": "credentials",
+    "n": 849,
+    "side_size": 849,
+    "side_purity": 1.0
+   },
+   "right": {
+    "family": "domain",
+    "n": 727,
+    "side_size": 727,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.775652,
+   "above_cut": false,
+   "left": {
+    "family": "brand",
+    "n": 1413,
+    "side_size": 1901,
+    "side_purity": 0.7433
+   },
+   "right": {
+    "family": "wildcard",
+    "n": 466,
+    "side_size": 466,
+    "side_purity": 1.0
+   }
+  },
+  {
+   "distance": 0.804103,
+   "above_cut": false,
+   "left": {
+    "family": "not_filter",
+    "n": 330,
+    "side_size": 436,
+    "side_purity": 0.7569
+   },
+   "right": {
+    "family": "site_keyword",
+    "n": 239,
+    "side_size": 276,
+    "side_purity": 0.8659
+   }
+  },
+  {
+   "distance": 0.936251,
+   "above_cut": false,
+   "left": {
+    "family": "topical",
+    "n": 801,
+    "side_size": 828,
+    "side_purity": 0.9674
+   },
+   "right": {
+    "family": "person",
+    "n": 281,
+    "side_size": 340,
+    "side_purity": 0.8265
+   }
+  },
+  {
+   "distance": 0.964487,
+   "above_cut": true,
+   "left": {
+    "family": "tags",
+    "n": 134,
+    "side_size": 142,
+    "side_purity": 0.9437
+   },
+   "right": {
+    "family": "non_latin",
+    "n": 50,
+    "side_size": 50,
+    "side_purity": 1.0
+   }
+  }
+ ],
+ "non_latin_by_script": [
+  {
+   "script": "latin",
+   "n": 239,
+   "in_bulk": 28,
+   "in_pure_branch": 184,
+   "elsewhere": 27
+  },
+  {
+   "script": "cyrillic",
+   "n": 158,
+   "in_bulk": 146,
+   "in_pure_branch": 0,
+   "elsewhere": 12
+  },
+  {
+   "script": "arabic",
+   "n": 157,
+   "in_bulk": 88,
+   "in_pure_branch": 50,
+   "elsewhere": 19
+  },
+  {
+   "script": "cjk",
+   "n": 110,
+   "in_bulk": 103,
+   "in_pure_branch": 0,
+   "elsewhere": 7
+  }
+ ],
+ "checks": {
+  "wildcard_outside_bulk": 40,
+  "wildcard_outside_bulk_with_site": 40,
+  "non_latin_elsewhere": 65,
+  "non_latin_elsewhere_with_actor": 65
+ }
+}

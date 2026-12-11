@@ -10,6 +10,8 @@ Pipeline (mirrors the original research notebook, minus the notebook-only parts)
   5. Interpretation: top terms, theme labels, org-type x cluster, analyst archetypes, 2-D map
   6. Hierarchical comparison: average linkage, cosine distance, same TF-IDF recipes,
      cut at the same K. Fit on a stratified sample (a full distance matrix does not fit).
+     The headline tree also writes a family-level reading (what the bulk swallows, what peels off,
+     and which families merge first).
 
     python scripts/cluster.py
 """
@@ -316,6 +318,389 @@ def _dendrogram_payload(Z: np.ndarray, n: int, k: int) -> dict:
     }
 
 
+# Headline-tree reading. Thresholds are recorded in the JSON so the site can repeat them.
+INSIGHT_SWALLOWED = 0.90       # share of a family inside the largest cluster
+INSIGHT_PEELED = 0.15          # share still inside that cluster, below this counts as peeled
+INSIGHT_CLEAN_PURITY = 0.90    # cluster purity required to call a peel clean
+INSIGHT_CLEAN_SHARE = 0.80     # share of the family that must sit in that clean cluster
+INSIGHT_PURE = 0.80            # a linkage node this pure counts as a family's own branch
+INSIGHT_MERGE_SIZE = 20        # both sides of a reported cross-family merge
+INSIGHT_MERGE_PURITY = 0.70
+INSIGHT_SPLINTER = 20          # clusters smaller than this are splinters, matching the write-up
+INSIGHT_KM_SHARE = 0.80
+INSIGHT_KM_PURITY = 0.80
+CHART_LABEL = {
+    "wildcard": "wildcard *", "credentials": "credentials:", "site_keyword": "site: keyword",
+    "actor": "actor:", "tags": "tags:", "domain": "bare domain", "brand": "brand lookup",
+    "person": "person name", "email_handle": "email / handle", "not_filter": "quoted NOT",
+    "topical": "topical words", "number": "number / ID", "hash_list": "hash list",
+    "ip_list": "IP list", "entity_list": "pasted list", "date_range": "date range",
+    "boolean_mix": "boolean mix", "market_or": "marketplace OR", "non_latin": "non-English",
+}
+
+
+def _query_script(text: str) -> str:
+    """Script of a non-English query: the first of Arabic, Cyrillic, CJK present, else Latin."""
+    for ch in str(text):
+        o = ord(ch)
+        if 0x0600 <= o <= 0x06FF or 0x0750 <= o <= 0x077F or 0xFB50 <= o <= 0xFDFF or 0xFE70 <= o <= 0xFEFF:
+            return "arabic"
+        if 0x0400 <= o <= 0x04FF or 0x0500 <= o <= 0x052F:
+            return "cyrillic"
+        if 0x4E00 <= o <= 0x9FFF or 0x3400 <= o <= 0x4DBF:
+            return "cjk"
+    return "latin"
+
+
+def _side(counts: np.ndarray, size: int, fams: list[str]) -> dict:
+    maj = int(counts.argmax())
+    n_maj = int(counts[maj])
+    return {
+        "family": fams[maj],
+        "n": n_maj,
+        "side_size": int(size),
+        "side_purity": round(n_maj / size, 4) if size else 0.0,
+    }
+
+
+def _domain_insights(Z: np.ndarray, families: np.ndarray, ag_labels: np.ndarray, km_labels: np.ndarray,
+                     queries: np.ndarray, k: int) -> dict:
+    """Family composition of the headline average-linkage cut, and which families merge first.
+
+    The largest agglomerative cluster is the bulk. A family is swallowed when at least 90% of its
+    rows sit there, peeled when at most 15% do, and split in between. A peel is clean when the
+    cluster that holds the family is at least 90% that family and holds at least 80% of it.
+    """
+    families = np.asarray(families)
+    ag_labels = np.asarray(ag_labels, dtype=int)
+    km_labels = np.asarray(km_labels, dtype=int)
+    queries = np.asarray(queries)
+    n = int(families.shape[0])
+    if not (len(ag_labels) == len(km_labels) == len(queries) == n):
+        raise RuntimeError("insight inputs are not the same length")
+    if not (1 < k < n):
+        raise ValueError(f"K={k} is outside 2..{n - 1}")
+    fams = sorted(set(families.tolist()))
+    if any(f not in SHORT or f not in CHART_LABEL for f in fams):
+        missing = [f for f in fams if f not in SHORT or f not in CHART_LABEL]
+        raise RuntimeError(f"no display name for {missing}")
+    fi = {f: i for i, f in enumerate(fams)}
+    n_fam = len(fams)
+    counts = np.zeros((2 * n - 1, n_fam), dtype=np.int32)
+    for i, f in enumerate(families):
+        counts[i, fi[f]] = 1
+    size = np.ones(2 * n - 1, dtype=np.int32)
+    parent = np.full(2 * n - 1, -1, dtype=np.int32)
+    height = np.zeros(2 * n - 1, dtype=np.float64)
+    cut = float(Z[n - k, 2])
+    for i in range(n - 1):
+        a, b = int(Z[i, 0]), int(Z[i, 1])
+        node = n + i
+        counts[node] = counts[a] + counts[b]
+        size[node] = size[a] + size[b]
+        height[node] = float(Z[i, 2])
+        parent[a] = parent[b] = node
+
+    # --- clusters at the cut
+    ag_ids, ag_sizes = np.unique(ag_labels, return_counts=True)
+    order = np.argsort(-ag_sizes, kind="stable")
+    ag_ids, ag_sizes = ag_ids[order], ag_sizes[order]
+    if int(ag_sizes.sum()) != n or len(ag_ids) != k:
+        raise RuntimeError(f"agglomerative cut has {len(ag_ids)} clusters, {int(ag_sizes.sum())} rows")
+    bulk_id = int(ag_ids[0])
+    clusters = []
+    for rank, (cid, sz) in enumerate(zip(ag_ids, ag_sizes), start=1):
+        m = ag_labels == cid
+        vc = pd.Series(families[m]).value_counts()
+        comp = []
+        for fam, cnt in vc.items():
+            comp.append({
+                "family": str(fam),
+                "count": int(cnt),
+                "share_of_cluster": round(int(cnt) / int(sz), 4),
+                "share_of_family": round(int(cnt) / int((families == fam).sum()), 4),
+            })
+        maj = comp[0]["family"]
+        clusters.append({
+            "rank": rank,
+            "size": int(sz),
+            "share": round(int(sz) / n, 4),
+            "purity": comp[0]["share_of_cluster"],
+            "majority_family": maj,
+            "is_bulk": bool(cid == bulk_id),
+            "is_splinter": bool(int(sz) < INSIGHT_SPLINTER),
+            "composition": comp,
+        })
+    bulk = clusters[0]
+    splinters = [c for c in clusters if c["is_splinter"]]
+    splinter_families: dict[str, int] = {}
+    for c in splinters:
+        for part in c["composition"]:
+            splinter_families[part["family"]] = splinter_families.get(part["family"], 0) + part["count"]
+    splinter_top = sorted(splinter_families.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    # script of non-English rows, crossed with the cut
+    pure_non_latin_ranks = {
+        c["rank"] for c in clusters
+        if c["majority_family"] == "non_latin" and c["purity"] >= INSIGHT_CLEAN_PURITY
+    }
+    rank_of = {int(cid): c["rank"] for cid, c in zip(ag_ids, clusters)}
+    script_names = ("latin", "cyrillic", "arabic", "cjk")
+    script_rows = {s: {"script": s, "n": 0, "in_bulk": 0, "in_pure_branch": 0, "elsewhere": 0} for s in script_names}
+    nl = families == "non_latin"
+    for text, cid in zip(queries[nl], ag_labels[nl]):
+        slot = script_rows[_query_script(text)]
+        slot["n"] += 1
+        if int(cid) == bulk_id:
+            slot["in_bulk"] += 1
+        elif rank_of[int(cid)] in pure_non_latin_ranks:
+            slot["in_pure_branch"] += 1
+        else:
+            slot["elsewhere"] += 1
+    for c in clusters:
+        if c["rank"] not in pure_non_latin_ranks:
+            continue
+        sc_counts = {s: 0 for s in script_names}
+        mask = (ag_labels == ag_ids[c["rank"] - 1]) & nl
+        for text in queries[mask]:
+            sc_counts[_query_script(text)] += 1
+        top_s, top_n = max(sc_counts.items(), key=lambda kv: kv[1])
+        if top_n >= 0.9 * c["size"]:
+            c["script"] = top_s
+            c["script_n"] = int(top_n)
+
+    # --- K-means clusters, for the contrast on the same rows
+    km_ids, km_sizes_arr = np.unique(km_labels, return_counts=True)
+    km_order = np.argsort(-km_sizes_arr, kind="stable")
+    km_ids = km_ids[km_order]
+    km_home = {}
+    for cid in km_ids:
+        m = km_labels == cid
+        vc = pd.Series(families[m]).value_counts()
+        km_home[int(cid)] = {
+            "size": int(m.sum()),
+            "majority": str(vc.index[0]),
+            "purity": round(int(vc.iloc[0]) / int(m.sum()), 4),
+            "top": [
+                {"family": str(fam), "count": int(cnt), "share_of_cluster": round(int(cnt) / int(m.sum()), 4)}
+                for fam, cnt in vc.head(3).items()
+            ],
+        }
+
+    # --- one row per family
+    family_rows = []
+    for fam in fams:
+        members = families == fam
+        n_f = int(members.sum())
+        in_bulk = int(((ag_labels == bulk_id) & members).sum())
+        share_bulk = in_bulk / n_f
+        dest = []
+        for cid, c in zip(ag_ids, clusters):
+            cnt = int(((ag_labels == cid) & members).sum())
+            if cnt == 0:
+                continue
+            dest.append({
+                "rank": c["rank"],
+                "size": c["size"],
+                "count": cnt,
+                "share_of_family": round(cnt / n_f, 4),
+                "cluster_purity": c["purity"],
+                "cluster_majority": c["majority_family"],
+                "is_bulk": c["is_bulk"],
+            })
+        dest.sort(key=lambda d: (-d["count"], d["rank"]))
+        dest = [d for d in dest if d["count"] >= 8 or d["is_bulk"]]
+        outside = [d for d in dest if not d["is_bulk"]]
+        home = outside[0] if outside else None
+        if share_bulk >= INSIGHT_SWALLOWED:
+            fate = "swallowed"
+        elif share_bulk <= INSIGHT_PEELED:
+            clean = (
+                home is not None
+                and home["cluster_majority"] == fam
+                and home["cluster_purity"] >= INSIGHT_CLEAN_PURITY
+                and home["share_of_family"] >= INSIGHT_CLEAN_SHARE
+            )
+            fate = "peeled_clean" if clean else "peeled_with_neighbors"
+        else:
+            fate = "split"
+        # fullest pure branch, the earliest height at which half the family is already that pure,
+        # and the merge that finally drops the branch below 80%
+        best = None
+        formed_at = None
+        for node in range(2 * n - 1):
+            held = int(counts[node, fi[fam]])
+            if held < 8 or size[node] == 0:
+                continue
+            pur = held / int(size[node])
+            if pur < INSIGHT_PURE:
+                continue
+            h = float(height[node]) if node >= n else 0.0
+            if held >= 0.5 * n_f and (formed_at is None or h < formed_at):
+                formed_at = h
+            if best is None or held > best[0] or (held == best[0] and h >= best[1]):
+                best = (held, h, node, pur)
+        pure = None
+        if best is not None:
+            held, h, node, pur = best
+            join = None
+            cur = node
+            while parent[cur] != -1:
+                p = int(parent[cur])
+                after = int(counts[p, fi[fam]]) / int(size[p])
+                if after < INSIGHT_PURE:
+                    mi = p - n
+                    a, b = int(Z[mi, 0]), int(Z[mi, 1])
+                    sib = b if a == cur else a
+                    partner = _side(counts[sib], int(size[sib]), fams)
+                    join = {
+                        "joins_at": round(float(height[p]), 6),
+                        "joins_above_cut": bool(float(height[p]) >= cut - 1e-9),
+                        "purity_after_join": round(after, 4),
+                        "partner_family": partner["family"],
+                        "partner_n": partner["n"],
+                        "partner_side_size": partner["side_size"],
+                        "partner_side_purity": partner["side_purity"],
+                    }
+                    break
+                cur = p
+            pure = {
+                "n": int(held),
+                "share_of_family": round(held / n_f, 4),
+                "purity": round(float(pur), 4),
+                "height": round(float(h), 6),
+                "formed_at": None if formed_at is None else round(float(formed_at), 6),
+                **(join or {
+                    "joins_at": None, "joins_above_cut": None, "purity_after_join": None,
+                    "partner_family": None, "partner_n": None, "partner_side_size": None, "partner_side_purity": None,
+                }),
+            }
+        # K-means: where this family's rows go
+        km_vc = pd.Series(km_labels[members]).value_counts()
+        home_id = int(km_vc.index[0])
+        home_km = km_home[home_id]
+        pure_n = 0
+        for cid, cnt in km_vc.items():
+            info = km_home[int(cid)]
+            if info["majority"] == fam and info["purity"] >= INSIGHT_KM_PURITY:
+                pure_n += int(cnt)
+        pure_share = pure_n / n_f
+        recovered = bool(pure_share >= INSIGHT_KM_SHARE)
+        family_rows.append({
+            "family": fam,
+            "short": SHORT[fam],
+            "chart_label": CHART_LABEL[fam],
+            "n": n_f,
+            "in_bulk": in_bulk,
+            "in_bulk_share": round(share_bulk, 4),
+            "fate": fate,
+            "destinations": dest[:4],
+            "primary_outside": home,
+            "pure_branch": pure,
+            "kmeans": {
+                "n_clusters": int(len(km_vc)),
+                "largest_count": int(km_vc.iloc[0]),
+                "largest_share": round(int(km_vc.iloc[0]) / n_f, 4),
+                "largest_cluster_size": home_km["size"],
+                "largest_cluster_purity": home_km["purity"],
+                "largest_cluster_majority": home_km["majority"],
+                "largest_cluster_top": home_km["top"],
+                "pure_share": round(pure_share, 4),
+                "recovered": recovered,
+            },
+        })
+
+    merges = []
+    for i in range(n - 1):
+        a, b = int(Z[i, 0]), int(Z[i, 1])
+        if int(size[a]) < INSIGHT_MERGE_SIZE or int(size[b]) < INSIGHT_MERGE_SIZE:
+            continue
+        left, right = _side(counts[a], int(size[a]), fams), _side(counts[b], int(size[b]), fams)
+        if left["family"] == right["family"]:
+            continue
+        if left["side_purity"] < INSIGHT_MERGE_PURITY or right["side_purity"] < INSIGHT_MERGE_PURITY:
+            continue
+        dist = float(Z[i, 2])
+        pair = sorted((left, right), key=lambda s: (-s["side_size"], s["family"]))
+        merges.append({
+            "distance": round(dist, 6),
+            "above_cut": bool(dist >= cut - 1e-9),
+            "left": pair[0],
+            "right": pair[1],
+        })
+    merges.sort(key=lambda m: (m["distance"], m["left"]["family"], m["right"]["family"]))
+
+    fate_order = {"peeled_clean": 0, "peeled_with_neighbors": 1, "split": 2, "swallowed": 3}
+    family_rows.sort(key=lambda r: (fate_order[r["fate"]], r["in_bulk_share"], -r["n"], r["family"]))
+    fates = {name: [r["family"] for r in family_rows if r["fate"] == name] for name in fate_order}
+    if sum(r["in_bulk"] for r in family_rows) != bulk["size"]:
+        raise RuntimeError("family bulk counts do not add up to the bulk cluster")
+    if sum(c["size"] for c in clusters) != n:
+        raise RuntimeError("cluster sizes do not add up to the sample")
+
+    wild_out = (families == "wildcard") & (ag_labels != bulk_id)
+    nl_else = np.zeros(n, dtype=bool)
+    for cid, c in zip(ag_ids, clusters):
+        if c["is_bulk"] or c["rank"] in pure_non_latin_ranks:
+            continue
+        nl_else |= (families == "non_latin") & (ag_labels == cid)
+    qser = pd.Series(queries)
+    checks = {
+        "wildcard_outside_bulk": int(wild_out.sum()),
+        "wildcard_outside_bulk_with_site": int(qser[wild_out].str.contains("site:", regex=False).sum()),
+        "non_latin_elsewhere": int(nl_else.sum()),
+        "non_latin_elsewhere_with_actor": int(qser[nl_else].str.contains("actor:", regex=False).sum()),
+    }
+
+    return {
+        "run": "word_rep_k20",
+        "recipe": "word",
+        "text": "entities replaced",
+        "linkage": "average",
+        "distance": "cosine",
+        "k": k,
+        "n": n,
+        "seed": SEED,
+        "cut_distance": round(cut, 6),
+        "n_families": n_fam,
+        "thresholds": {
+            "swallowed_min_bulk_share": INSIGHT_SWALLOWED,
+            "peeled_max_bulk_share": INSIGHT_PEELED,
+            "clean_min_cluster_purity": INSIGHT_CLEAN_PURITY,
+            "clean_min_family_share": INSIGHT_CLEAN_SHARE,
+            "pure_branch_min_purity": INSIGHT_PURE,
+            "pure_branch_min_count": 8,
+            "merge_min_side_size": INSIGHT_MERGE_SIZE,
+            "merge_min_side_purity": INSIGHT_MERGE_PURITY,
+            "splinter_max_size": INSIGHT_SPLINTER,
+            "kmeans_recovered_min_pure_share": INSIGHT_KM_SHARE,
+            "kmeans_recovered_min_purity": INSIGHT_KM_PURITY,
+        },
+        "definitions": {
+            "bulk": "The agglomerative cluster with the most sample rows at the K cut.",
+            "purity": "Share of a cluster belonging to its most common hidden family.",
+            "fate": "Swallowed: at least 90% of the family is in the bulk. Peeled: at most 15% is. Split: in between. A peel is clean when the cluster holding the family is at least 90% that family and holds at least 80% of the family.",
+            "pure_branch": "The largest linkage node that is at least 80% this family and holds at least 8 of its rows. formed_at is the earliest height at which a node that pure already holds half the family (null if that never happens). joins_at is the next merge, the one that drops the fullest pure node below 80%.",
+            "merge": "A merge whose two sides each hold at least 20 rows and are each at least 70% one family, and those families differ.",
+            "kmeans_recovered": "At least 80% of the family sits in K-means clusters that are at least 80% that family. K-means here is the published model, restricted to this sample.",
+            "script": "For non-English queries only. Arabic, Cyrillic, then CJK, by Unicode block; Latin if none of those characters occur. Latin here is the generator's Spanish, Portuguese and German lists.",
+        },
+        "bulk": bulk,
+        "clusters": clusters,
+        "splinters": {
+            "max_size": INSIGHT_SPLINTER,
+            "n_clusters": len(splinters),
+            "n_searches": int(sum(c["size"] for c in splinters)),
+            "top_families": [{"family": f, "count": int(c)} for f, c in splinter_top[:4]],
+        },
+        "fates": fates,
+        "families": family_rows,
+        "merges": merges,
+        "non_latin_by_script": [script_rows[s] for s in script_names if script_rows[s]["n"]],
+        "checks": checks,
+    }
+
+
 def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: pd.DataFrame) -> dict:
     """Fit agglomerative clustering on one stratified sample and write results/hierarchical_*."""
     fam = df.generator_family.to_numpy()
@@ -338,6 +723,7 @@ def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: 
     }
     inversions: dict[str, int] = {}
     dendro = None
+    insights = None
 
     for key, specs in by_matrix.items():
         t1 = time.time()
@@ -389,11 +775,19 @@ def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: 
                 f"ARI between them {ari_m:.4f}")
         if key == "word_rep":
             dendro = _dendrogram_payload(Z, HIER_SAMPLE_N, 20)
+            insights = _domain_insights(
+                Z,
+                fam_s,
+                label_frame["word_rep_k20_agglomerative"],
+                label_frame["word_rep_k20_kmeans"],
+                df.iloc[idx]["search_query"].to_numpy(),
+                20,
+            )
         del Xs, Z, sil_D
         gc.collect()
 
-    if dendro is None:
-        raise RuntimeError("missing the word-recipe dendrogram")
+    if dendro is None or insights is None:
+        raise RuntimeError("missing the word-recipe dendrogram or the family reading")
 
     order_rows = []
     for run, _key, _k, _recipe, _text in HIER_RUNS:
@@ -404,6 +798,7 @@ def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: 
     pd.DataFrame(size_rows).to_csv(RES / "hierarchical_sizes.csv", index=False)
     pd.DataFrame(label_frame).to_csv(RES / "hierarchical_sample_labels.csv", index=False)
     (RES / "hierarchical_dendrogram.json").write_text(json.dumps(dendro, indent=1), encoding="utf-8")
+    (RES / "hierarchical_insights.json").write_text(json.dumps(insights, indent=1, ensure_ascii=False), encoding="utf-8")
 
     meta = {
         "method": "agglomerative",
@@ -430,6 +825,7 @@ def run_hierarchical(df: pd.DataFrame, matrices: dict, lab: dict, full_metrics: 
             "cut_distance": dendro["cut_distance"],
             "n_leaves": dendro["n_leaves"],
         },
+        "domain_insights_file": "hierarchical_insights.json",
         "linkage_inversions": inversions,
         "runs": order_rows,
     }

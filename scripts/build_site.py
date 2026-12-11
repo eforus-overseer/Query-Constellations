@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -590,6 +591,477 @@ def hierarchical_prose() -> tuple[str, str, str]:
     return intro, caption, finding
 
 
+def _insights() -> dict:
+    return json.loads((RES / "hierarchical_insights.json").read_text(encoding="utf-8"))
+
+
+def _pct(share, digits=1) -> str:
+    text = f"{100 * float(share):.{digits}f}"
+    if digits and "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text + "%"
+
+
+def _num(n) -> str:
+    return f"{int(n):,}"
+
+
+def _inline_html(text: str) -> str:
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+
+
+def _family_index(ins: dict) -> dict:
+    return {r["family"]: r for r in ins["families"]}
+
+
+def _km_cell(r: dict, by: dict) -> str:
+    km = r["kmeans"]
+    maj = km["largest_cluster_majority"]
+    if maj != r["family"]:
+        return f"with {by[maj]['short']} (cluster of {_num(km['largest_cluster_size'])})"
+    if km["largest_cluster_purity"] >= 0.8 and km["pure_share"] >= km["largest_share"] + 0.05:
+        return f"{_pct(km['pure_share'])} in pure clusters; the largest holds {_pct(km['largest_share'])}"
+    return (
+        f"{_pct(km['largest_share'])} in a cluster of {_num(km['largest_cluster_size'])} "
+        f"that is {_pct(km['largest_cluster_purity'])} this family"
+    )
+
+
+def _outside_cell(r: dict, by: dict) -> str:
+    outs = [d for d in r["destinations"] if not d["is_bulk"]]
+    if r["fate"] == "peeled_clean" and outs:
+        d = outs[0]
+        return f"own branch of {_num(d['size'])}, {_pct(d['cluster_purity'])} this family"
+    bits = []
+    for d in outs[:2]:
+        if d["cluster_majority"] == r["family"]:
+            bits.append(f"{_num(d['count'])} in a branch of {_num(d['size'])}, {_pct(d['cluster_purity'])} this family")
+        else:
+            bits.append(f"{_num(d['count'])} with {by[d['cluster_majority']]['short']} (branch of {_num(d['size'])})")
+    if not bits:
+        return "—"
+    return "; ".join(bits)
+
+
+def insights_family_rows(ins: dict) -> list[tuple[str, str, str, str, str]]:
+    by = _family_index(ins)
+    rows = []
+    for r in ins["families"]:
+        rows.append((
+            r["short"],
+            _num(r["n"]),
+            f"{_num(r['in_bulk'])} ({_pct(r['in_bulk_share'])})",
+            _outside_cell(r, by),
+            _km_cell(r, by),
+        ))
+    return rows
+
+
+def insights_table_html(ins: dict) -> str:
+    body = []
+    for fam, n, bulk, outside, km in insights_family_rows(ins):
+        body.append(
+            "<tr>"
+            f"<td>{html.escape(fam)}</td>"
+            f"<td>{n}</td><td>{bulk}</td>"
+            f"<td>{html.escape(outside)}</td>"
+            f"<td>{html.escape(km)}</td>"
+            "</tr>"
+        )
+    head = (
+        "<table class='fate'><thead><tr>"
+        "<th>family</th><th>searches</th><th>in the bulk</th>"
+        "<th>outside the bulk</th><th>K-means on the same rows</th>"
+        "</tr></thead><tbody>"
+    )
+    return head + "".join(body) + "</tbody></table>"
+
+
+def insights_table_md(ins: dict) -> str:
+    lines = [
+        "| family | searches | in the bulk | outside the bulk | K-means on the same rows |",
+        "| --- | ---: | ---: | --- | --- |",
+    ]
+    for fam, n, bulk, outside, km in insights_family_rows(ins):
+        lines.append(f"| {fam} | {n} | {bulk} | {outside} | {km} |")
+    return "\n".join(lines)
+
+
+def _merge_phrase(m: dict, by: dict) -> str:
+    a, b = by[m["left"]["family"]]["short"], by[m["right"]["family"]]["short"]
+    return f"{a} and {b} ({m['distance']:.3f})"
+
+
+def insights_paragraphs(ins: dict) -> list[str]:
+    """Plain-text paragraphs. Backticks mark operator names. Every count is read from the JSON."""
+    by = _family_index(ins)
+    bulk = ins["bulk"]
+    cut = float(ins["cut_distance"])
+    n = int(ins["n"])
+    n_fam = int(ins["n_families"])
+    sw = [by[f] for f in ins["fates"]["swallowed"]]
+    clean = [by[f] for f in ins["fates"]["peeled_clean"]]
+    mixed = [by[f] for f in ins["fates"]["peeled_with_neighbors"]]
+    split = [by[f] for f in ins["fates"]["split"]]
+    splinters = ins["splinters"]
+    checks = ins["checks"]
+
+    whole = [r for r in sw if r["in_bulk"] == r["n"]]
+    paras = []
+
+    def _all_of(rows: list) -> str:
+        return _english_and([f"all {r['short']}" for r in rows])
+
+    # --- what the bulk swallows
+    maj = by[bulk["majority_family"]]["short"]
+    swallowed_bits = []
+    if whole:
+        swallowed_bits.append(_all_of(sorted(whole, key=lambda r: -r["n"])))
+    partial = [r for r in sw if r["in_bulk"] != r["n"]]
+    if partial:
+        swallowed_bits.append(
+            _english_and([f"{_pct(r['in_bulk_share'])} of {r['short']}" for r in sorted(partial, key=lambda r: -r["n"])])
+        )
+    splinter_txt = ""
+    if splinters["n_clusters"]:
+        top = _english_and([f"{by[t['family']]['short']} ({_num(t['count'])})" for t in splinters["top_families"][:2]])
+        splinter_txt = (
+            f" {splinters['n_clusters']} clusters hold fewer than {splinters['max_size']} searches each "
+            f"({_num(splinters['n_searches'])} searches in all), mostly {top}."
+        )
+    paras.append(
+        f"The K={ins['k']} cut, at cosine distance {cut:.3f}, is one bulk plus a few branches. "
+        f"The largest cluster holds {_num(bulk['size'])} of the {_num(n)} searches ({_pct(bulk['share'])}). "
+        f"{maj[:1].upper()}{maj[1:]} are its largest family and only {_pct(bulk['purity'])} of it, so the cluster is a mixture. "
+        f"{len(sw)} of the {n_fam} families have at least {_pct(ins['thresholds']['swallowed_min_bulk_share'], 0)} of their searches in it"
+        + (": " + "; ".join(swallowed_bits) if swallowed_bits else "")
+        + "."
+        + splinter_txt
+    )
+
+    # --- what peels
+    peel_bits = []
+    for r in clean:
+        out = r["primary_outside"]
+        sentence = (
+            f"{r['short'][:1].upper()}{r['short'][1:]}: all {_num(r['n'])} sit in their own branch of "
+            f"{_num(out['size'])} that is {_pct(out['cluster_purity'])} this family."
+        )
+        pb = r["pure_branch"] or {}
+        if pb.get("joins_above_cut") and pb.get("joins_at") is not None:
+            if pb.get("partner_side_purity") is not None and pb["partner_side_purity"] >= 0.7 and pb.get("partner_n"):
+                sentence += (
+                    f" That branch stays separate until cosine distance {pb['joins_at']:.3f}, "
+                    f"where it would meet {_num(pb['partner_n'])} {by[pb['partner_family']]['short']}."
+                )
+            else:
+                sentence += (
+                    f" That branch stays separate until cosine distance {pb['joins_at']:.3f}, "
+                    f"above the cut at {cut:.3f}."
+                )
+        peel_bits.append(sentence)
+
+    groups: dict[tuple, list] = {}
+    for r in mixed:
+        out = r["primary_outside"]
+        if not out:
+            continue
+        groups.setdefault((out["rank"], out["size"], out["cluster_majority"]), []).append(r)
+    for (rank, size, majority), members in groups.items():
+        cluster = next(c for c in ins["clusters"] if c["rank"] == rank)
+        if len(members) >= 2:
+            parts = []
+            for r in sorted(members, key=lambda r: -r["n"]):
+                held = next(d["count"] for d in r["destinations"] if d["rank"] == rank)
+                parts.append(f"{_num(held)} of {_num(r['n'])} {r['short']}")
+            peel_bits.append(
+                f"{_english_and(parts)} share one branch of {_num(size)}, "
+                f"which is {_pct(cluster['purity'])} {by[majority]['short']}."
+            )
+        else:
+            r = members[0]
+            held = next(d["count"] for d in r["destinations"] if d["rank"] == rank)
+            second = next((p for p in cluster["composition"] if p["family"] != majority and p["share_of_cluster"] >= 0.1), None)
+            extra = ""
+            if second:
+                extra = f", and {_num(second['count'])} {by[second['family']]['short']} sit in it too"
+            peel_bits.append(
+                f"{r['short'][:1].upper()}{r['short'][1:]} mostly leave the bulk: {_num(held)} of {_num(r['n'])} "
+                f"sit in a branch of {_num(size)} that is {_pct(cluster['purity'])} {by[majority]['short']}{extra}."
+            )
+    operator_group = any(len(members) >= 2 and majority == "site_keyword" for (_, _, majority), members in groups.items())
+    if operator_group and checks["wildcard_outside_bulk"] and checks["wildcard_outside_bulk"] == checks["wildcard_outside_bulk_with_site"]:
+        peel_bits.append(
+            f"The {_num(checks['wildcard_outside_bulk'])} wildcards that leave the bulk all contain `site:` "
+            f"and sit in that operator branch."
+        )
+    for r in split:
+        if r["family"] == "non_latin":
+            continue
+        out = r["primary_outside"]
+        if out:
+            peel_bits.append(
+                f"{r['short'][:1].upper()}{r['short'][1:]} are split: {_num(r['in_bulk'])} of {_num(r['n'])} stay in the bulk, "
+                f"and {_num(out['count'])} sit with {by[out['cluster_majority']]['short']}."
+            )
+    if peel_bits:
+        paras.append(" ".join(peel_bits))
+
+    # --- non-English, from the script counts
+    scripts = {s["script"]: s for s in ins["non_latin_by_script"]}
+    pure_nl = [c for c in ins["clusters"] if c.get("script") and c["majority_family"] == "non_latin" and not c["is_splinter"]]
+    if scripts and pure_nl:
+        names = {"latin": "Latin-script", "cyrillic": "Cyrillic", "arabic": "Arabic", "cjk": "CJK"}
+        stay = []
+        for key in ("cyrillic", "cjk", "arabic", "latin"):
+            s = scripts.get(key)
+            if not s:
+                continue
+            share = s["in_bulk"] / s["n"]
+            if share >= 0.75:
+                stay.append(f"{names[key]} queries stay mostly in the bulk ({_num(s['in_bulk'])} of {_num(s['n'])})")
+            elif share <= 0.25:
+                stay.append(f"{names[key]} queries mostly leave the bulk ({_num(s['in_bulk'])} of {_num(s['n'])} stay)")
+            else:
+                stay.append(f"{names[key]} queries are split ({_num(s['in_bulk'])} of {_num(s['n'])} in the bulk)")
+        branches = []
+        for script, label in (("latin", "Latin-script"), ("arabic", "Arabic"), ("cyrillic", "Cyrillic"), ("cjk", "CJK")):
+            sizes = [c["size"] for c in pure_nl if c["script"] == script]
+            if not sizes:
+                continue
+            if len(sizes) == 1:
+                article = "an" if label[0].lower() in "aeiou" else "a"
+                branches.append(f"{article} {label} branch of {_num(sizes[0])}")
+            else:
+                branches.append(f"{label} branches of " + _english_and([_num(s) for s in sizes]))
+        actor_txt = ""
+        if checks["non_latin_elsewhere"] and checks["non_latin_elsewhere"] == checks["non_latin_elsewhere_with_actor"]:
+            actor_txt = (
+                f" The other {_num(checks['non_latin_elsewhere'])} non-English searches contain `actor:` "
+                f"and sit in the operator branch."
+            )
+        paras.append(
+            "Non-English searches split by script. "
+            + _english_and(stay) + ". "
+            + "Pure branches that peel: " + (", and ".join(branches) if len(branches) == 2 else _english_and(branches)) + "."
+            + actor_txt
+            + " Latin-script here is the generator's Spanish, Portuguese and German word lists: a repeated phrase from a short list can peel, and a single word usually cannot."
+        )
+
+    # --- K-means contrast
+    recovered_swallowed = [r for r in sw if r["kmeans"]["recovered"]]
+    km_bits = []
+    if recovered_swallowed:
+        km_bits.append(
+            "K-means, on these same rows, cuts the bulk into families the tree has already merged. It recovers "
+            + _english_and([r["short"] for r in sorted(recovered_swallowed, key=lambda r: -r["n"])])
+            + f", each with at least {_pct(ins['thresholds']['kmeans_recovered_min_pure_share'], 0)} of the family "
+            f"in a cluster that is at least {_pct(ins['thresholds']['kmeans_recovered_min_purity'], 0)} that family. "
+            "The tree had swallowed all of them."
+        )
+    excl = by.get("not_filter")
+    if excl and excl["kmeans"]["recovered"] and excl["fate"] != "peeled_clean":
+        km = excl["kmeans"]
+        km_bits.append(
+            f"K-means also gives {excl['short']} their own cluster "
+            f"(all {_num(km['largest_count'])} of them, in a cluster of {_num(km['largest_cluster_size'])} "
+            f"that is {_pct(km['largest_cluster_purity'])} this family). "
+            "In the tree they only travel as far as the shared operator branch."
+        )
+    ip = by.get("ip_list")
+    if ip and ip["fate"] == "peeled_clean" and not ip["kmeans"]["recovered"]:
+        km = ip["kmeans"]
+        share_of_cluster = ip["n"] / km["largest_cluster_size"]
+        km_bits.append(
+            f"IP lists run the other way. The tree isolates all {_num(ip['n'])}, and K-means places all {_num(ip['n'])} "
+            f"in a mixed cluster of {_num(km['largest_cluster_size'])} "
+            f"({_pct(share_of_cluster)} of it; the largest family there is {by[km['largest_cluster_majority']]['short']})."
+        )
+    # glues that both methods show
+    glue = []
+    num_r, date_r = by.get("number"), by.get("date_range")
+    if num_r and date_r:
+        same_home = (
+            num_r["kmeans"]["largest_cluster_size"] == date_r["kmeans"]["largest_cluster_size"]
+            and num_r["kmeans"]["largest_cluster_majority"] == date_r["kmeans"]["largest_cluster_majority"]
+        )
+        pair = next((m for m in ins["merges"] if {m["left"]["family"], m["right"]["family"]} == {"number", "date_range"}), None)
+        if same_home and pair:
+            glue.append(
+                f"Number lookups and date-range searches meet in the tree at cosine distance {pair['distance']:.3f}, "
+                f"the closest merge of two pure branches, and K-means keeps them in one cluster of "
+                f"{_num(num_r['kmeans']['largest_cluster_size'])} "
+                f"({_num(date_r['kmeans']['largest_count'])} date ranges and {_num(num_r['kmeans']['largest_count'])} number lookups)."
+            )
+    hashes, market = by.get("hash_list"), by.get("market_or")
+    if hashes and hashes["kmeans"]["largest_cluster_majority"] != "hash_list":
+        pb = hashes["pure_branch"] or {}
+        tree_bit = ""
+        if pb.get("joins_at") is not None and not pb.get("joins_above_cut"):
+            tree_bit = (
+                f"The tree joins all {_num(hashes['n'])} to {by[pb['partner_family']]['short']} "
+                f"at cosine distance {pb['joins_at']:.3f}, and "
+            )
+        else:
+            tree_bit = f"All {_num(hashes['n'])} stay in the bulk, and "
+        glue.append(
+            tree_bit
+            + f"K-means places all {_num(hashes['kmeans']['largest_count'])} in the "
+            + f"{by[hashes['kmeans']['largest_cluster_majority']]['short']} cluster "
+            + f"({_num(hashes['kmeans']['largest_count'])} of its {_num(hashes['kmeans']['largest_cluster_size'])} searches)."
+        )
+    lists = by.get("entity_list")
+    if lists and lists["fate"] == "swallowed" and lists["kmeans"]["largest_cluster_majority"] != "entity_list":
+        km = lists["kmeans"]
+        glue.append(
+            f"Pasted entity lists never become their own group either: all {_num(lists['n'])} stay in the bulk, "
+            f"and K-means places all {_num(km['largest_count'])} in the {by[km['largest_cluster_majority']]['short']} cluster "
+            f"({_num(km['largest_count'])} of its {_num(km['largest_cluster_size'])} searches)."
+        )
+    if km_bits or glue:
+        paras.append(" ".join(km_bits + glue))
+
+    # --- merge order
+    below = [m for m in ins["merges"] if not m["above_cut"] and m["left"]["side_size"] >= 70 and m["right"]["side_size"] >= 70]
+    above = [m for m in ins["merges"] if m["above_cut"]]
+    # drop the number/date pair here if the glue paragraph already called it the closest
+    below_rest = [m for m in below if {m["left"]["family"], m["right"]["family"]} != {"number", "date_range"}]
+    merge_bits = []
+    if below_rest:
+        merge_bits.append(
+            "The other joins of two mostly-pure branches, still below the cut, are "
+            + _english_and([_merge_phrase(m, by) for m in below_rest])
+            + "."
+        )
+    if above:
+        merge_bits.append(
+            "Above the cut, " + _english_and([_merge_phrase(m, by) for m in above]) + " have not merged yet."
+        )
+    late_only = []
+    for r in clean:
+        pb = r["pure_branch"] or {}
+        named = any(r["family"] in (m["left"]["family"], m["right"]["family"]) for m in above)
+        if pb.get("joins_above_cut") and pb.get("joins_at") is not None and not named:
+            late_only.append(f"{r['short']} stay separate until cosine distance {pb['joins_at']:.3f}")
+    if late_only:
+        sentence = _english_and(late_only)
+        merge_bits.append(sentence[0].upper() + sentence[1:] + ".")
+    early = [
+        r for r in ins["families"]
+        if r["pure_branch"] and r["pure_branch"].get("formed_at") is not None and r["pure_branch"]["formed_at"] <= 0.05
+        and r["pure_branch"]["share_of_family"] >= 0.5
+    ]
+    if early:
+        merge_bits.append(
+            "Forming early is a different fact from surviving the cut. By cosine distance 0.05, "
+            + _english_and([r["short"] for r in sorted(early, key=lambda r: (r["pure_branch"]["formed_at"], -r["n"]))])
+            + " are already a pure branch holding at least half the family. "
+            "Entity replacement and the templates leave several of those as one repeated shape, so the distance is about 0. "
+            f"By the cut at {cut:.3f} the ordinary shapes have joined the bulk. "
+            "A branch survives that cut only when it is still far from everything else."
+        )
+    if merge_bits:
+        paras.append(" ".join(merge_bits))
+
+    # --- what generalizes
+    paras.append(
+        "Part of this picture is the synthetic log, and part of it is the shape of a search. "
+        "Distance 0, and the clean Latin-script and Arabic branches, come from fixed templates, "
+        "placeholders for domains, numbers and IP addresses, and non-English text drawn from six short word lists. "
+        "On a real log a credential search carries extra words and typos, so that branch would form later, and mixed languages would form looser branches than these. "
+        "What should carry over to a real threat-intel log is coarser. Repeated operator syntax clumps. "
+        "One-word searches bleed together, whatever script they are written in. "
+        "Odd syntax, such as a list of IP addresses, sits far from ordinary wording, so average linkage peels it into a small branch and leaves a mixed bulk. "
+        "K-means is the method that cuts that bulk into groups a person can name. "
+        "Purities on real queries would be lower: real searches have typos, more than one language in one line, and a session of edits. "
+        f"These {n_fam} families exist only because the generator wrote them."
+    )
+    return paras
+
+
+def _insights_parts(ins: dict) -> tuple[str, str]:
+    """Lead (bulk and what peels) and the rest (script, K-means, merges, limits)."""
+    paras = insights_paragraphs(ins)
+    lead, rest = paras[:2], paras[2:]
+    return "\n\n".join(lead), "\n\n".join(rest)
+
+
+def insights_html_parts(ins: dict) -> tuple[str, str]:
+    lead, rest = _insights_parts(ins)
+    def block(text: str) -> str:
+        return "".join(f"<p>{_inline_html(p)}</p>" for p in text.split("\n\n") if p)
+    return block(lead), block(rest)
+
+
+def insights_markdown(ins: dict) -> str:
+    lead, rest = _insights_parts(ins)
+    return (
+        "### What the tree actually tells us\n\n"
+        + lead
+        + "\n\n"
+        + "[![Share of each query family inside the bulk cluster]"
+        + "(assets/charts/family-fate.png)]"
+        + "(https://eforus-overseer.github.io/Query-Constellations/#family-fate)\n\n"
+        + insights_table_md(ins)
+        + "\n\n"
+        + rest
+        + "\n"
+    )
+
+
+def update_readme_insights(markdown: str) -> None:
+    path = ROOT / "README.md"
+    text = path.read_text(encoding="utf-8")
+    start, end = "<!-- insights-start -->", "<!-- insights-end -->"
+    if start not in text or end not in text:
+        raise RuntimeError("README.md is missing the insights markers")
+    pre, rest = text.split(start, 1)
+    _, post = rest.split(end, 1)
+    block = start + "\n" + markdown.strip() + "\n" + end
+    new = pre + block + post
+    if new != text:
+        path.write_text(new, encoding="utf-8")
+        print("updated README.md")
+
+
+def chart_family_fate():
+    ins = _insights()
+    rows = list(ins["families"])
+    labels = [r["chart_label"] for r in rows]
+    in_bulk = [100 * r["in_bulk_share"] for r in rows]
+    outside = [100 - v for v in in_bulk]
+    custom_in = [[r["in_bulk"], r["n"]] for r in rows]
+    custom_out = [[r["n"] - r["in_bulk"], r["n"]] for r in rows]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        y=labels, x=in_bulk, orientation="h", name="In the bulk", marker_color=CONTEXT,
+        customdata=custom_in,
+        hovertemplate="<b>%{y}</b><br>%{customdata[0]:,} of %{customdata[1]:,} in the bulk (%{x:.1f}%)<extra></extra>",
+    ))
+    fig.add_trace(go.Bar(
+        y=labels, x=outside, orientation="h", name="Outside the bulk", marker_color=HOT,
+        customdata=custom_out,
+        hovertemplate="<b>%{y}</b><br>%{customdata[0]:,} of %{customdata[1]:,} outside the bulk (%{x:.1f}%)<extra></extra>",
+    ))
+    fig.update_layout(barmode="stack", height=680, bargap=0.22)
+    fig.update_xaxes(range=[0, 100], title="% of that family")
+    # First entry of categoryarray sits at the bottom of the axis. Swallowed families go there,
+    # so the families that peel off are the ones a reader meets first, at the top.
+    fig.update_yaxes(categoryorder="array", categoryarray=list(reversed(labels)))
+    bulk = ins["bulk"]
+    fig = style(
+        fig,
+        "Most families never leave the largest cluster",
+        f"Word recipe, entities replaced, average linkage, K={ins['k']}. "
+        f"The bulk holds {_pct(bulk['share'])} of the {_num(ins['n'])} searches. "
+        f"Orange is the share of each family outside it.",
+        top=130,
+    )
+    fig.update_yaxes(categoryorder="array", categoryarray=list(reversed(labels)))
+    fig.update_layout(height=680)
+    return fig
+
+
 def calibration_table() -> str:
     rows = []
     for r in cal.itertuples():
@@ -612,6 +1084,9 @@ def write_page(sections) -> None:
     S = {a: f'<section id="{a}"><div class="chart">{h}</div><p class="cap">{c}</p></section>' for a, _, h, c in sections}
     h_intro, h_caption, h_finding = hierarchical_prose()
     h_table = hierarchical_table()
+    insights = _insights()
+    h_lead, h_rest = insights_html_parts(insights)
+    h_fate = insights_table_html(insights)
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Query Constellations: what do analysts type into a threat-intelligence search box?</title>
@@ -626,6 +1101,7 @@ def write_page(sections) -> None:
   h1 {{ font-size:2.6rem; letter-spacing:-0.03em; margin:12px 0 4px; line-height:1.1; }}
   h1 small {{ display:block; font-size:1.05rem; color:var(--secondary); font-weight:400; letter-spacing:0; margin-top:8px; }}
   h2 {{ font-size:1.35rem; margin:2.8rem 0 0.4rem; }}
+  h3 {{ font-size:1.12rem; margin:1.8rem 0 0.4rem; }}
   .lede {{ font-size:1.12rem; }}
   .notice {{ border:1px solid var(--grid); border-left:4px solid var(--hot); border-radius:8px; background:#fff; padding:12px 16px; margin:22px 0; font-size:0.95rem; color:var(--secondary); }}
   .stats {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:24px 0; }}
@@ -650,6 +1126,9 @@ def write_page(sections) -> None:
   table.hier td:nth-child(n+3), table.hier th:nth-child(n+3) {{ text-align:right; font-variant-numeric:tabular-nums; }}
   table.hier td:nth-child(1), table.hier td:nth-child(2), table.hier td:nth-child(4),
   table.hier th:nth-child(1), table.hier th:nth-child(2), table.hier th:nth-child(4) {{ text-align:left; }}
+  table.fate {{ font-size:0.86rem; }}
+  table.fate td:nth-child(1), table.fate th:nth-child(1),
+  table.fate td:nth-child(n+4), table.fate th:nth-child(n+4) {{ text-align:left; white-space:normal; }}
 </style></head>
 <body>
 <img class="hero" src="hero.png" alt="">
@@ -698,6 +1177,11 @@ def write_page(sections) -> None:
 {S['hierarchical-sizes']}
 {S['dendrogram']}
 <p>{h_finding}</p>
+<h3 id="hierarchical-insights">What the tree actually tells us</h3>
+{h_lead}
+{S['family-fate']}
+<div class="wide">{h_fate}</div>
+{h_rest}
 
 <h2>How faithful is the synthetic log?</h2>
 <p>The generator was calibrated to the statistics in the first block of this table (up to the top-10 analyst share, where it is a little flatter). The last block compares what the same clustering recipe does on the original and on the synthetic log: the habit strength of organisations and analysts was tuned by hand until the purity rows were of the same order, and the cluster-size row is an unadjusted check.</p>
@@ -742,13 +1226,14 @@ def main() -> None:
         ("hierarchical", chart_hierarchical(), '<span class="tag">synthetic</span>Blue is K-means, orange is agglomerative clustering. The character runs are the original notebook&#39;s recipe. K=50 is the finer cut the original study also reported.'),
         ("hierarchical-sizes", chart_hierarchical_sizes(), '<span class="tag">synthetic</span>Sizes on the shared sample, for the headline model only. The full list of sizes is in <span class="mono">results/hierarchical_sizes.csv</span>.'),
         ("dendrogram", chart_dendrogram(), '<span class="tag">synthetic</span>Leaf labels are how many of the sample searches sit in that branch. Branches below the dashed line have not yet merged into the 20 groups; branches above it have.'),
+        ("family-fate", chart_family_fate(), '<span class="tag">synthetic</span>Each bar is one hidden family in the 10,000-search sample. Grey is the share inside the largest agglomerative cluster; orange has peeled off into some other branch. The table under the chart gives the counts and the K-means contrast.'),
         ("sizes-compare", chart_sizes_compare(), '<span class="tag real">original aggregate</span><span class="tag">synthetic</span>Not a target of the calibration, so differences are informative.'),
     ]
     PNG.mkdir(parents=True, exist_ok=True)
-    readme_pngs = {"length", "response", "lorenz", "map", "sizes", "recipes", "hierarchical", "hierarchical-sizes", "dendrogram"}
+    readme_pngs = {"length", "response", "lorenz", "map", "sizes", "recipes", "hierarchical", "hierarchical-sizes", "dendrogram", "family-fate"}
     sections = []
     for name, fig, cap in figs:
-        h = {"map": 640, "sizes": 700, "orgtype": 700, "archetype-profile": 700, "empty": 640, "archetypes": 600, "dendrogram": 680, "hierarchical": 520}.get(name, 520)
+        h = {"map": 640, "sizes": 700, "orgtype": 700, "archetype-profile": 700, "empty": 640, "archetypes": 600, "dendrogram": 680, "hierarchical": 520, "family-fate": 680}.get(name, 520)
         if name in readme_pngs:
             try:
                 fig.write_image(str(PNG / f"{name}.png"), width=960, height=h, scale=2)
@@ -757,6 +1242,7 @@ def main() -> None:
                 print(f"skipped png for {name}: {exc}")
         sections.append((name, name, fig.to_html(full_html=False, include_plotlyjs=False, config={"displayModeBar": False, "responsive": True}), cap))
     write_page(sections)
+    update_readme_insights(insights_markdown(_insights()))
 
 
 if __name__ == "__main__":
